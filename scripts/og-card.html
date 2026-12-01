@@ -1,26 +1,325 @@
-<!-- Source of public/og-image.png (link-preview card). Regenerate: chrome --headless=new --window-size=1200,630 --screenshot=og-image.png scripts/og-card.html -->
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
-<style>
-html,body{margin:0;width:1200px;height:630px;overflow:hidden}
-body{font-family:Cairo,sans-serif;background:linear-gradient(135deg,#F4F6FA 0%,#E9ECFB 100%);color:#141B2D;position:relative}
-.wrap{position:absolute;inset:0;padding:70px 80px;display:flex;flex-direction:column;justify-content:space-between}
-.top{display:flex;align-items:center;gap:28px}
-.top img{width:120px;height:120px;border-radius:30px;box-shadow:0 12px 30px rgba(79,70,229,.3)}
-h1{margin:0;font-size:84px;font-weight:900;line-height:1.1}
-h1 span{color:#4F46E5;font-size:54px;font-weight:800;margin-inline-start:14px}
-.tag{font-size:46px;font-weight:800;margin:0;color:#141B2D}
-.sub{font-size:30px;font-weight:600;color:#4A5568;margin:10px 0 0}
-.hours{position:absolute;left:80px;bottom:70px;display:grid;grid-template-columns:repeat(6,46px);gap:10px;opacity:.95}
-.hours i{display:block;width:46px;height:46px;border-radius:12px}
-.chips{display:flex;gap:12px}
-.chips b{font-size:24px;font-weight:800;padding:6px 18px;border-radius:999px;color:#fff}
-</style></head><body>
-<div class="wrap">
- <div class="top"><img src="../public/icon.svg"><h1>سجل الوقت<span>Time Log</span></h1></div>
- <div>
-  <p class="tag">سجّل وقتك. اعرف حياتك.</p>
-  <p class="sub">كل ساعة لها خانة · بومودورو · تقارير أسبوعية · مجاني ومفتوح المصدر</p>
- </div>
- <div class="chips"><b style="background:#059669">E</b><b style="background:#4F46E5">V</b><b style="background:#0284C7">R</b><b style="background:#E11D48">S</b><b style="background:#7C3AED">SC</b></div>
-</div></body></html>
+<!-- Source of public/og-image.png (link-preview card). Regenerate: chrome --headless=new --disable-gpu --window-size=1200,630 --hide-scrollbars --virtual-time-budget=4000 --screenshot=public/og-image.png scripts/og-card.html -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+    }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: #F4F6FC;
+      color: #141B2D;
+      position: relative;
+    }
+    .accent-band {
+      position: absolute;
+      inset: 0;
+      border-top: 8px solid #4F46E5;
+    }
+    .layout {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      padding: 54px 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 44px;
+    }
+    /* Right column (RTL main copy) */
+    .main {
+      flex: 0 0 58%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .brand img {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.22);
+    }
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .brand-title h1 {
+      margin: 0;
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: #0F172A;
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 2px 14px;
+      border-radius: 999px;
+      background: #E0E7FF;
+      color: #4F46E5;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .copy {
+      margin: 8px 0;
+    }
+    .headline {
+      margin: 0;
+      font-size: 39px;
+      font-weight: 900;
+      line-height: 1.3;
+      color: #141B2D;
+      white-space: nowrap;
+    }
+    .headline span {
+      color: #4F46E5;
+    }
+    .sub {
+      margin: 14px 0 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.45;
+    }
+    .bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .chips {
+      display: flex;
+      gap: 10px;
+    }
+    .chips b {
+      font-size: 20px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border-radius: 999px;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
+    }
+    .free-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: #ECFDF5;
+      border: 1.5px solid #A7F3D0;
+      color: #047857;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    /* Left column (mini UI preview card) */
+    .preview-wrap {
+      flex: 0 0 38%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(79, 70, 229, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid #F1F5F9;
+    }
+    .day-pill {
+      font-size: 19px;
+      font-weight: 800;
+      color: #0F172A;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      padding: 5px 14px;
+      border-radius: 12px;
+    }
+    .pomo-pill {
+      font-size: 18px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: #4F46E5;
+      padding: 5px 14px;
+      border-radius: 12px;
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
+    }
+    .rows {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+    }
+    .row-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .hour {
+      font-size: 16px;
+      font-weight: 800;
+      color: #64748B;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 3px 9px;
+      white-space: nowrap;
+    }
+    .task {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1E293B;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tag {
+      font-size: 15px;
+      font-weight: 900;
+      color: #FFFFFF;
+      padding: 3px 11px;
+      border-radius: 9px;
+      flex-shrink: 0;
+    }
+    .progress-wrap {
+      padding-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+      color: #64748B;
+    }
+    .bar {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      overflow: hidden;
+      display: flex;
+      gap: 3px;
+    }
+    .seg-e { width: 42%; background: #059669; border-radius: 999px; }
+    .seg-v { width: 26%; background: #4F46E5; border-radius: 999px; }
+    .seg-r { width: 18%; background: #0284C7; border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <div class="accent-band"></div>
+  <div class="layout">
+    <div class="main">
+      <div class="brand">
+        <img src="../public/icon.svg" alt="Time Log" />
+        <div class="brand-title">
+          <h1>سجل الوقت</h1>
+          <span class="brand-pill">Time Log</span>
+        </div>
+      </div>
+
+      <div class="copy">
+        <p class="headline">سجّل وقتك.. <span>وشوف يومك بوضوح</span></p>
+        <p class="sub">تدوين ساعة بساعة · بومودورو ذكي · تقارير أسبوعية</p>
+      </div>
+
+      <div class="bottom-row">
+        <div class="chips">
+          <b style="background:#059669">E</b>
+          <b style="background:#4F46E5">V</b>
+          <b style="background:#0284C7">R</b>
+          <b style="background:#E11D48">S</b>
+          <b style="background:#7C3AED">SC</b>
+        </div>
+        <div class="free-badge">✓ مجاني · بدون إعلانات</div>
+      </div>
+    </div>
+
+    <div class="preview-wrap">
+      <div class="card">
+        <div class="card-header">
+          <span class="day-pill">اليوم · 3/16</span>
+          <span class="pomo-pill">🍅 25:00</span>
+        </div>
+
+        <div class="rows">
+          <div class="row">
+            <div class="row-right">
+              <span class="hour">09 ص</span>
+              <span class="task">العمل على المشروع</span>
+            </div>
+            <span class="tag" style="background:#059669">E</span>
+          </div>
+          <div class="row">
+            <div class="row-right">
+              <span class="hour">10 ص</span>
+              <span class="task">مراجعة أهداف الأسبوع</span>
+            </div>
+            <span class="tag" style="background:#4F46E5">V</span>
+          </div>
+          <div class="row">
+            <div class="row-right">
+              <span class="hour">11 ص</span>
+              <span class="task">استراحة ومشي خفيف</span>
+            </div>
+            <span class="tag" style="background:#0284C7">R</span>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>توازن اليوم</span>
+            <span>86%</span>
+          </div>
+          <div class="bar">
+            <div class="seg-e"></div>
+            <div class="seg-v"></div>
+            <div class="seg-r"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

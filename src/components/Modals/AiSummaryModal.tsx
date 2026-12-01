@@ -1,7 +1,7 @@
 import React from 'react';
 import { DayData, SleepSettings } from '../../types';
 import { STRINGS, TAGS_CONFIG } from '../../constants/config';
-import { X, Sparkles } from 'lucide-react';
+import { X, ClipboardList } from 'lucide-react';
 
 interface AiSummaryModalProps {
   isOpen: boolean;
@@ -48,7 +48,7 @@ export const AiSummaryModal: React.FC<AiSummaryModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[var(--line)] pb-2.5">
           <div className="flex items-center gap-2 font-brand font-bold text-xl text-[var(--ai-purple)]">
-            <Sparkles className="w-5 h-5 text-[var(--amber)]" />
+            <ClipboardList className="w-5 h-5 text-[var(--amber)]" />
             <span>{t.aiModalTitle}</span>
           </div>
           <button

@@ -3,6 +3,7 @@ import { SleepSettings, AgeDisplayOpt, WeekStartDay, ThemeMode, ThemePalette, Ta
 import { THEME_PALETTES } from '../../constants/themes';
 import { STRINGS, DEFAULT_TAG_TARGETS, TAGS_CONFIG, APP_VERSION } from '../../constants/config';
 import { soundManager } from '../../utils/soundEffects';
+import { buildWhatsAppShareUrl, shareOrCopyApp } from '../../utils/shareApp';
 import KofiButton from '../KofiButton';
 import { DeleteDataSection } from '../DeleteDataSection';
 import './settingsFlat.css';
@@ -29,7 +30,9 @@ import {
   Inbox,
   LayoutGrid,
   Cloud,
-  RefreshCw
+  RefreshCw,
+  Share2,
+  MessageCircle
 } from 'lucide-react';
 
 interface SettingsModalProps {
@@ -150,6 +153,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [birthDateInput, setBirthDateInput] = useState(userBirthDate);
   const [ageOptInput, setAgeOptInput] = useState<AgeDisplayOpt>(ageDisplayOpt);
   const [syncResultMsg, setSyncResultMsg] = useState<string | null>(null);
+  const [shareFeedback, setShareFeedback] = useState<'shared' | 'copied' | null>(null);
+
+  const handleShareApp = async () => {
+    const res = await shareOrCopyApp(lang);
+    if (res === 'shared' || res === 'copied') {
+      setShareFeedback(res);
+      setTimeout(() => setShareFeedback(null), 2500);
+    }
+  };
 
   const handleTriggerManualCloudSync = async () => {
     if (!onSyncAllToCloudNow) return;
@@ -1105,6 +1117,56 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </button>
             </div>
 
+            {/* Share App Card */}
+            <div className="bg-[var(--bg)] border border-[var(--line)] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-xs sm:col-span-2">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 shrink-0">
+                  <Share2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-xs text-[var(--ink)] block">
+                    {lang === 'ar' ? 'شارك التطبيق مع أصدقائك' : 'Share Time Log'}
+                  </h4>
+                  <span className="text-[11px] text-[var(--ink-soft)]">
+                    {lang === 'ar'
+                      ? 'انسخ رسالة جاهزة أو أرسلها مباشرة في واتساب'
+                      : 'Copy a ready message or send directly on WhatsApp'}
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                <a
+                  href={buildWhatsAppShareUrl(lang)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs cursor-pointer transition-all shadow-xs whitespace-nowrap inline-flex items-center gap-1"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>{lang === 'ar' ? 'واتساب' : 'WhatsApp'}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleShareApp}
+                  className="px-3 py-1.5 rounded-lg bg-[var(--card)] hover:bg-indigo-600 hover:text-white border border-[var(--line)] hover:border-indigo-600 text-[var(--ink)] font-semibold text-xs cursor-pointer transition-all shadow-xs whitespace-nowrap inline-flex items-center gap-1"
+                >
+                  {shareFeedback ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+                  <span>
+                    {shareFeedback === 'copied'
+                      ? lang === 'ar'
+                        ? 'تم النسخ ✓'
+                        : 'Copied ✓'
+                      : shareFeedback === 'shared'
+                        ? lang === 'ar'
+                          ? 'تمت المشاركة ✓'
+                          : 'Shared ✓'
+                        : lang === 'ar'
+                          ? 'مشاركة'
+                          : 'Share'}
+                  </span>
+                </button>
+              </div>
+            </div>
+
             {/* Ko-fi Support Card */}
             <div className="bg-[var(--bg)] border border-[var(--line)] rounded-xl p-3.5 flex items-center justify-between shadow-xs sm:col-span-2">
               <div className="flex items-center gap-2.5">
@@ -1120,7 +1182,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </span>
                 </div>
               </div>
-              <KofiButton username="zerocold" />
+              <KofiButton username="zerocold" lang={lang} />
             </div>
           </div>
 

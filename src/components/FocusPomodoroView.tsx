@@ -247,8 +247,6 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
         ambientAudio.setVolume(softenedVol);
         setVolume(Math.round(softenedVol * 100));
         ambientAudio.playSound(ambientSound);
-        // Automatically open the ambient sound menu for immediate control
-        setShowAmbientMenu(true);
       }
     }
   };

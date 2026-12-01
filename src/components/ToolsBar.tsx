@@ -1,5 +1,5 @@
 import React from 'react';
-import { BarChart3, Download, Sparkles } from 'lucide-react';
+import { BarChart3, ClipboardList, Download } from 'lucide-react';
 import { STRINGS } from '../constants/config';
 
 interface ToolsBarProps {
@@ -20,8 +20,8 @@ export const ToolsBar: React.FC<ToolsBarProps> = ({ lang, onOpenSummary, onOpenC
   return (
     <div className="grid grid-cols-3 gap-2 mb-3.5 animate-in fade-in">
       <button type="button" onClick={onOpenSummary} className={BTN} title={t.aiModalTitle}>
-        <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-        <span className={LABEL}>{ar ? 'ملخص ذكي' : 'AI Summary'}</span>
+        <ClipboardList className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+        <span className={LABEL}>{ar ? 'ملخص اليوم' : 'Day Summary'}</span>
       </button>
       <button type="button" onClick={onOpenCharts} className={BTN} title={t.chartsModalTitle}>
         <BarChart3 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />

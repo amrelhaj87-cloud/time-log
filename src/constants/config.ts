@@ -1,6 +1,6 @@
 import { TagCode, TagDefinition, PeriodDefinition, TagTargets } from '../types';
 
-export const APP_VERSION = 'v5.2';
+export const APP_VERSION = 'v5.3';
 
 export const DEFAULT_TAG_TARGETS: TagTargets = {
   E: 6,
@@ -167,10 +167,10 @@ export const STRINGS = {
     compactBtn: 'تفصيلي',
     expandedBtn: 'مدمج',
     pwaInstallBtn: 'تثبيت التطبيق',
-    txtAiBtn: 'ملخص اليوم الذكي',
+    txtAiBtn: 'ملخص اليوم',
     txtChartsBtn: 'إحصائيات الأسبوع والشهر',
     txtExportBtn: 'تصدير وطباعة',
-    aiModalTitle: 'ملخص اليوم الإحصائي والذكي',
+    aiModalTitle: 'ملخص اليوم الإحصائي',
     chartsModalTitle: 'إحصائيات وتوزيع الوقت',
     exportModalTitle: 'تصدير وتنسيق البيانات',
     pwaModalTitle: 'تثبيت التطبيق على الهاتف',
@@ -327,10 +327,10 @@ export const STRINGS = {
     compactBtn: 'Detailed',
     expandedBtn: 'Compact',
     pwaInstallBtn: 'Install App',
-    txtAiBtn: 'Daily Smart Summary',
+    txtAiBtn: 'Day Summary',
     txtChartsBtn: 'Weekly & Monthly Stats',
     txtExportBtn: 'Export & Print',
-    aiModalTitle: 'Daily Statistical Summary',
+    aiModalTitle: 'Daily Summary',
     chartsModalTitle: 'Time Statistics & Distribution',
     exportModalTitle: 'Export Data',
     pwaModalTitle: 'Install Mobile App',
