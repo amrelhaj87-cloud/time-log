@@ -19,6 +19,9 @@
      - تسمية **«ملخص اليوم»** (`Day Summary`) وأيقونة `ClipboardList` بدلاً من «ملخص ذكي» و`Sparkles` في `ToolsBar` و`AiSummaryModal` و`config.ts`.
      - تعريب زر Ko-fi (`KofiButton.tsx`) ليظهر «ادعمني على Ko-fi» في الواجهة العربية.
      - إزالة الفتح التلقائي لقائمة أصوات البومودورو عند التشغيل في `FocusPomodoroView.tsx`.
+  4. **تقسيم الملفات الكبيرة بدون أي تغيير سلوكي (#50):**
+     - `FocusPomodoroView.tsx` نزل من **1355 ← 880 سطراً**: استخراج `src/utils/pomodoroHelpers.ts` (+6 اختبارات)، وهوك `src/hooks/usePomodoroEffects.ts` (عدّاد الخلفية Web Worker وعنوان التبويب والوميض)، ومكوّنَي `PomodoroHeader.tsx` و`PomodoroCompletionModal.tsx`.
+     - `SettingsModal.tsx` نزل من **1289 ← 303 سطراً**: استخراج `src/utils/settingsHelpers.ts` (+3 اختبارات)، ومفتاح التبديل المشترك `SettingsSwitch.tsx` (بدلاً من 11 نسخة مكررة)، و4 مجموعات صفوف بـ Fragments تحافظ على `.settings-flat > *` حرفياً، ومكوّن `ContactFeedbackForm.tsx`.
 
 ### 📅 [2026-11-26] - الإصدار v5.2: 🍅 ركّز على المهمة (ربط البومودورو بالأفكار والأهداف)
 * **نوع التعديل:** ميزة (`feat`) — #48
