@@ -6,6 +6,9 @@ import {
   gatherFullBackup,
   validateBackupSchema,
   isLegacyWeekBackup,
+  recordLastBackupTimestamp,
+  getLastBackupTimestamp,
+  formatLastBackupStatus,
   type FullBackup,
 } from '../../utils/backupUtils';
 import {
@@ -243,6 +246,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+    recordLastBackupTimestamp(uid);
     onClose();
   };
 
@@ -255,6 +259,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    recordLastBackupTimestamp(uid);
     onClose();
   };
 
@@ -400,9 +405,25 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
         {/* Section 2: Backup & Restore */}
         <div className="flex flex-col gap-2.5 pt-2 border-t border-[var(--line)]">
-          <span className="text-xs font-bold text-[var(--ink-soft)]">
-            {lang === 'ar' ? 'النسخ الاحتياطي واستعادة البيانات' : 'Backup & Data Restoration'}
-          </span>
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <span className="text-xs font-bold text-[var(--ink-soft)]">
+              {lang === 'ar' ? 'النسخ الاحتياطي واستعادة البيانات' : 'Backup & Data Restoration'}
+            </span>
+            {(() => {
+              const status = formatLastBackupStatus(getLastBackupTimestamp(uid), lang);
+              return (
+                <span
+                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                    status.isStale
+                      ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300'
+                      : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300'
+                  }`}
+                >
+                  {status.text}
+                </span>
+              );
+            })()}
+          </div>
 
           {/* Full Backup — prominent card */}
           <button

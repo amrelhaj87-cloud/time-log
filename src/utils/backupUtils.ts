@@ -314,3 +314,79 @@ export async function syncAllWeeksToCloud(
 
   return result;
 }
+
+// ─── Local Backup Timestamp Reminder ─────────────────────────────────────────
+
+export function getLastBackupStorageKey(uid: string | null): string {
+  return `time_log_last_backup_at_${uid ?? 'guest'}`;
+}
+
+export function recordLastBackupTimestamp(uid: string | null, nowMs = Date.now()): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(getLastBackupStorageKey(uid), String(nowMs));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function getLastBackupTimestamp(uid: string | null): number | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(getLastBackupStorageKey(uid));
+    if (!raw) return null;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function formatLastBackupStatus(
+  lastMs: number | null,
+  lang: 'ar' | 'en',
+  nowMs = Date.now()
+): { text: string; isStale: boolean } {
+  if (lastMs === null) {
+    return {
+      text:
+        lang === 'ar'
+          ? 'لم تحفظ نسخة احتياطية على جهازك بعد'
+          : 'No local backup saved on this device yet',
+      isStale: true
+    };
+  }
+
+  const days = Math.floor(Math.max(0, nowMs - lastMs) / 86_400_000);
+  const isStale = days >= 14;
+
+  if (days === 0) {
+    return {
+      text:
+        lang === 'ar'
+          ? 'آخر نسخة احتياطية على جهازك: اليوم ✓'
+          : 'Last local backup on this device: Today ✓',
+      isStale: false
+    };
+  }
+  if (days === 1) {
+    return {
+      text:
+        lang === 'ar'
+          ? 'آخر نسخة احتياطية على جهازك: أمس'
+          : 'Last local backup on this device: Yesterday',
+      isStale: false
+    };
+  }
+  if (lang === 'ar') {
+    const unit = days >= 2 && days <= 10 ? 'أيام' : 'يوم';
+    return {
+      text: `آخر نسخة احتياطية على جهازك: قبل ${days} ${unit}`,
+      isStale
+    };
+  }
+  return {
+    text: `Last local backup on this device: ${days} days ago`,
+    isStale
+  };
+}

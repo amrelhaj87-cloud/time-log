@@ -1096,6 +1096,7 @@ export default function App() {
             onToggleSleepException={handleToggleSleepException}
             sleepHourKeys={sleepHourKeys}
             isToday={isToday}
+            uid={currentUser?.uid ?? null}
             googleCalendarEvents={googleCalendarEvents}
             onBatchApplyCalendarEvents={handleBatchApplyCalendarEvents}
             onDismissCalendarEvent={(k) => {
@@ -1261,6 +1262,7 @@ export default function App() {
         weekData={weekData}
         activeHoursKeys={activeHoursKeys}
         hideSleepTag={sleepSettings.enabled}
+        uid={currentUser?.uid ?? null}
         lang={lang}
       />
 

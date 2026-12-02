@@ -389,3 +389,112 @@ export function sortSearchEntries(entries: SearchEntry[], mode: SortMode): Searc
       return copy;
   }
 }
+
+export interface HourAutocompleteCandidate {
+  text: string;
+  normText: string;
+  tag: TagCode;
+  count: number;
+}
+
+/** Strips Pomodoro badges like `[🎯 25m] ` and splits ` • ` segments into clean reusable phrases. */
+export function extractCleanHourPhrases(rawText: string): string[] {
+  if (!rawText) return [];
+  return rawText
+    .split('•')
+    .map((seg) => seg.replace(/^\[🎯\s*\d+m\]\s*/u, '').trim())
+    .filter((seg) => seg.length >= 2);
+}
+
+/** Builds a frequency-sorted catalog of past hour activities for `uid` (or `'guest'`). */
+export function buildHourFrequencyCatalog(uid: string | null = null): HourAutocompleteCandidate[] {
+  if (typeof localStorage === 'undefined') return [];
+  const prefix = `time_log_week_${uid ?? 'guest'}_`;
+  const bucket = new Map<
+    string,
+    { text: string; normText: string; count: number; tagCounts: Record<string, number> }
+  >();
+
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k || !k.startsWith(prefix)) continue;
+    try {
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      const parsed: WeekData = JSON.parse(raw);
+      if (!parsed?.days || typeof parsed.days !== 'object') continue;
+      for (const dayData of Object.values(parsed.days)) {
+        if (!dayData?.hours || typeof dayData.hours !== 'object') continue;
+        for (const entry of Object.values(dayData.hours)) {
+          if (!entry?.text?.trim()) continue;
+          const phrases = extractCleanHourPhrases(entry.text);
+          for (const phrase of phrases) {
+            const norm = normalizeSearchText(phrase);
+            if (!norm || norm.length < 2) continue;
+            const existing = bucket.get(norm);
+            const tag = entry.tag || '';
+            if (existing) {
+              existing.count += 1;
+              if (tag) existing.tagCounts[tag] = (existing.tagCounts[tag] || 0) + 1;
+            } else {
+              bucket.set(norm, {
+                text: phrase,
+                normText: norm,
+                count: 1,
+                tagCounts: tag ? { [tag]: 1 } : {}
+              });
+            }
+          }
+        }
+      }
+    } catch {
+      // Ignore malformed cached weeks
+    }
+  }
+
+  const candidates: HourAutocompleteCandidate[] = [];
+  for (const item of bucket.values()) {
+    let bestTag: TagCode = '';
+    let bestTagCount = 0;
+    for (const [tg, cnt] of Object.entries(item.tagCounts)) {
+      if (cnt > bestTagCount) {
+        bestTagCount = cnt;
+        bestTag = tg as TagCode;
+      }
+    }
+    candidates.push({
+      text: item.text,
+      normText: item.normText,
+      tag: bestTag,
+      count: item.count
+    });
+  }
+
+  return candidates.sort((a, b) => b.count - a.count);
+}
+
+/** Returns up to `limit` frequent hour suggestions matching `query` (requires >= 2 normalized chars). */
+export function matchHourSuggestions(
+  catalog: HourAutocompleteCandidate[],
+  query: string,
+  limit = 3
+): HourAutocompleteCandidate[] {
+  const normQuery = normalizeSearchText(query);
+  if (normQuery.length < 2) return [];
+
+  const scored: Array<{ candidate: HourAutocompleteCandidate; rank: number }> = [];
+  for (const candidate of catalog) {
+    if (candidate.normText === normQuery && candidate.text.trim() === query.trim()) continue;
+
+    if (candidate.normText.startsWith(normQuery)) {
+      scored.push({ candidate, rank: 3 });
+    } else if (candidate.normText.split(' ').some((w) => w.startsWith(normQuery))) {
+      scored.push({ candidate, rank: 2 });
+    } else if (candidate.normText.includes(normQuery)) {
+      scored.push({ candidate, rank: 1 });
+    }
+  }
+
+  scored.sort((a, b) => b.rank - a.rank || b.candidate.count - a.candidate.count);
+  return scored.slice(0, limit).map((s) => s.candidate);
+}

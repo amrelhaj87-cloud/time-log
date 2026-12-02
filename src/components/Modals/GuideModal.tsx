@@ -10,7 +10,8 @@ import {
   Zap,
   CheckCircle2,
   Layers,
-  ArrowUpRight
+  ArrowUpRight,
+  Keyboard
 } from 'lucide-react';
 import { TAGS_CONFIG } from '../../constants/config';
 
@@ -21,7 +22,7 @@ interface GuideModalProps {
 }
 
 export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose, lang }) => {
-  const [activeSection, setActiveSection] = useState<'overview' | 'tags' | 'priorities' | 'sleep' | 'goals'>('overview');
+  const [activeSection, setActiveSection] = useState<'overview' | 'tags' | 'priorities' | 'sleep' | 'tools'>('overview');
 
   if (!isOpen) return null;
 
@@ -130,6 +131,18 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose, lang })
           >
             <Moon className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'نافذة النوم' : 'Sleep'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveSection('tools')}
+            className={`flex-1 py-1.5 px-2 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              activeSection === 'tools'
+                ? 'bg-[var(--card)] text-indigo-600 dark:text-indigo-400 border border-[var(--line)] shadow-xs'
+                : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'
+            }`}
+          >
+            <Keyboard className="w-3.5 h-3.5" />
+            <span>{lang === 'ar' ? 'الأدوات والاختصارات' : 'Tools & Shortcuts'}</span>
           </button>
         </div>
 
@@ -288,20 +301,44 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose, lang })
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                 <div className="p-2.5 rounded-xl border border-[var(--line)] bg-[var(--card)]">
-                  <span className="font-bold text-amber-600 dark:text-amber-400">🔥 مربع ١ (عاجل ومهم):</span>
-                  <p className="text-[var(--ink-soft)] mt-0.5">للأزمات والمهام الحرجة التي يجب تنفيذها اليوم فوراً.</p>
+                  <span className="font-bold text-amber-600 dark:text-amber-400">
+                    {lang === 'ar' ? '🔥 مربع ١ (عاجل ومهم):' : '🔥 Q1 (Urgent & Important):'}
+                  </span>
+                  <p className="text-[var(--ink-soft)] mt-0.5">
+                    {lang === 'ar'
+                      ? 'للأزمات والمهام الحرجة التي يجب تنفيذها اليوم فوراً.'
+                      : 'Critical deadlines and pressing tasks that must be done today.'}
+                  </p>
                 </div>
                 <div className="p-2.5 rounded-xl border border-[var(--line)] bg-[var(--card)]">
-                  <span className="font-bold text-teal-600 dark:text-teal-400">🎯 مربع ٢ (مهم وغير عاجل):</span>
-                  <p className="text-[var(--ink-soft)] mt-0.5">مربع الجودة، التخطيط، والنمو الاستراتيجي على المدى الطويل.</p>
+                  <span className="font-bold text-teal-600 dark:text-teal-400">
+                    {lang === 'ar' ? '🎯 مربع ٢ (مهم وغير عاجل):' : '🎯 Q2 (Important, Not Urgent):'}
+                  </span>
+                  <p className="text-[var(--ink-soft)] mt-0.5">
+                    {lang === 'ar'
+                      ? 'مربع الجودة، التخطيط، والنمو الاستراتيجي على المدى الطويل.'
+                      : 'Deep work, planning, skill-building, and long-term strategic growth.'}
+                  </p>
                 </div>
                 <div className="p-2.5 rounded-xl border border-[var(--line)] bg-[var(--card)]">
-                  <span className="font-bold text-blue-600 dark:text-blue-400">⚡ مربع ٣ (عاجل وغير مهم):</span>
-                  <p className="text-[var(--ink-soft)] mt-0.5">المقاطعات والمهام الروتينية التي يُفضل تفويضها أو إنجازها سريعاً.</p>
+                  <span className="font-bold text-blue-600 dark:text-blue-400">
+                    {lang === 'ar' ? '⚡ مربع ٣ (عاجل وغير مهم):' : '⚡ Q3 (Urgent, Not Important):'}
+                  </span>
+                  <p className="text-[var(--ink-soft)] mt-0.5">
+                    {lang === 'ar'
+                      ? 'المقاطعات والمهام الروتينية التي يُفضل تفويضها أو إنجازها سريعاً.'
+                      : 'Interruptions and routine errands best batched quickly or delegated.'}
+                  </p>
                 </div>
                 <div className="p-2.5 rounded-xl border border-[var(--line)] bg-[var(--card)]">
-                  <span className="font-bold text-[var(--ink-soft)]">🌱 مربع ٤ (غير عاجل وغير مهم):</span>
-                  <p className="text-[var(--ink-soft)] mt-0.5">مشتتات الانتباه ومضيعات الوقت التي يجب تقليصها واستبعادها.</p>
+                  <span className="font-bold text-[var(--ink-soft)]">
+                    {lang === 'ar' ? '🌱 مربع ٤ (غير عاجل وغير مهم):' : '🌱 Q4 (Neither Urgent nor Important):'}
+                  </span>
+                  <p className="text-[var(--ink-soft)] mt-0.5">
+                    {lang === 'ar'
+                      ? 'مشتتات الانتباه ومضيعات الوقت التي يجب تقليصها واستبعادها.'
+                      : 'Distractions and time-wasters to minimize and eliminate.'}
+                  </p>
                 </div>
               </div>
             </div>
@@ -331,6 +368,88 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose, lang })
                       ? 'إذا سهرت في يوم معين أو نمت في وقت مختلف، اضغط على زر "استثناء اليوم" لفتح الساعات الـ 24 كاملة لهذا اليوم فقط دون التأثير على إعداداتك الثابتة.'
                       : 'If you stayed up late or changed your schedule on a specific day, toggle the exception button to expand all 24 hours for today only.'}
                   </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 5. Smart Tools & Keyboard Shortcuts */}
+          {activeSection === 'tools' && (
+            <div className="flex flex-col gap-3 animate-in fade-in">
+              <div className="flex items-center gap-2 font-bold text-sm text-indigo-600 dark:text-indigo-400">
+                <Keyboard className="w-4 h-4" />
+                <span>
+                  {lang === 'ar'
+                    ? 'الأدوات الذكية واختصارات الكيبورد'
+                    : 'Smart Tools & Keyboard Shortcuts'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
+                <div className="p-3 rounded-xl border border-[var(--line)] bg-[var(--card)] flex flex-col gap-1">
+                  <span className="font-bold text-rose-600 dark:text-rose-400">
+                    {lang === 'ar' ? '🍅 ركّز على المهمة (البومودورو):' : '🍅 Focus on a Task (Pomodoro):'}
+                  </span>
+                  <p className="text-[var(--ink-soft)]">
+                    {lang === 'ar'
+                      ? 'اضغط أيقونة 🍅 بجانب أي فكرة أو هدف ليفتح المؤقت جاهزاً بنصها وتاقها، مع تقدير الوقت (30د / 1س / 2س)، وتقسيم ذكي (15 دقيقة) بين الساعات، وسؤال الإنجاز في النهاية.'
+                      : 'Press 🍅 on any inbox idea or goal to launch the timer pre-filled with its title & tag, optional time estimate, smart 15m hour-splitting, and completion check.'}
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-xl border border-[var(--line)] bg-[var(--card)] flex flex-col gap-1">
+                  <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                    {lang === 'ar' ? '⚡ إكمال تلقائي وبحث شامل:' : '⚡ Smart Autocomplete & Search:'}
+                  </span>
+                  <p className="text-[var(--ink-soft)]">
+                    {lang === 'ar'
+                      ? 'اكتب حرفين في أي ساعة لتظهر أكثر أنشطتك تكراراً بتاقها الجاهز (اضغط Tab أو انقر عليها). وابحث في كل أسابيعك مع تسامح الأخطاء الإملائية.'
+                      : 'Type 2+ letters in any hour slot to pick from your most frequent past activities with their tag (press Tab or click), or search all weeks with typo tolerance.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl border border-[var(--line)] bg-[var(--card)] flex flex-col gap-2">
+                <span className="font-bold text-[var(--ink)] text-xs">
+                  {lang === 'ar' ? '⌨️ أهم الاختصارات السريعة:' : '⌨️ Quick Keyboard Shortcuts:'}
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                  {[
+                    {
+                      keys: 'Ctrl + K',
+                      label: lang === 'ar' ? 'البحث الشامل في كل الأسابيع' : 'Global search across weeks'
+                    },
+                    {
+                      keys: 'Alt + P',
+                      label: lang === 'ar' ? 'فتح / تصغير مؤقت البومودورو' : 'Open / minimize Pomodoro'
+                    },
+                    {
+                      keys: 'Alt + T',
+                      label: lang === 'ar' ? 'فتح صندوق الأفكار والمهام' : 'Open Ideas & Tasks Inbox'
+                    },
+                    {
+                      keys: 'Enter',
+                      label: lang === 'ar' ? 'حفظ الساعة وفتح قائمة التاقات' : 'Save hour & open tag picker'
+                    },
+                    {
+                      keys: '↑ / ↓',
+                      label: lang === 'ar' ? 'التنقل السريع بين الساعات' : 'Move up / down between hours'
+                    },
+                    {
+                      keys: 'Tab',
+                      label: lang === 'ar' ? 'قبول الاقتراح التلقائي أو موعد التقويم' : 'Accept autocomplete / calendar event'
+                    }
+                  ].map((sc) => (
+                    <div
+                      key={sc.keys}
+                      className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-[var(--bg)] border border-[var(--line)]"
+                    >
+                      <span className="text-[var(--ink-soft)] truncate">{sc.label}</span>
+                      <kbd className="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--line)] font-mono text-[10px] font-bold text-[var(--ink)] shrink-0">
+                        {sc.keys}
+                      </kbd>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

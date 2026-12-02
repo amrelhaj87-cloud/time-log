@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   normalizeSearchText,
   editDistanceWithin,
@@ -6,6 +6,9 @@ import {
   querySearchIndex,
   sortSearchEntries,
   countFuzzyMatches,
+  extractCleanHourPhrases,
+  buildHourFrequencyCatalog,
+  matchHourSuggestions,
   type SearchEntry
 } from './searchUtils';
 
@@ -129,5 +132,62 @@ describe('sortSearchEntries relevance', () => {
     const index = [entry('old', 'a', '2026-11-01'), entry('new', 'b', '2026-11-20')];
     const sorted = sortSearchEntries(querySearchIndex(index, ''), 'relevance').map((e) => e.id);
     expect(sorted).toEqual(['new', 'old']);
+  });
+});
+
+describe('smart hour autocomplete helpers', () => {
+  beforeEach(() => {
+    const map = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      get length() {
+        return map.size;
+      },
+      key: (i: number) => Array.from(map.keys())[i] ?? null,
+      getItem: (k: string) => map.get(k) ?? null,
+      setItem: (k: string, v: string) => void map.set(k, v),
+      removeItem: (k: string) => void map.delete(k)
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('strips Pomodoro prefixes and splits multi-activity bullets cleanly', () => {
+    expect(extractCleanHourPhrases('[🎯 25m] برمجة المشروع • مراجعة الكود')).toEqual([
+      'برمجة المشروع',
+      'مراجعة الكود'
+    ]);
+  });
+
+  it('builds a frequency-ranked catalog per user and matches Arabic/English queries', () => {
+    localStorage.setItem(
+      'time_log_week_guest_2026-11-30',
+      JSON.stringify({
+        days: {
+          '2026-12-01': {
+            hours: {
+              '9am': { text: 'برمجة المشروع', tag: 'E' },
+              '10am': { text: '[🎯 30m] برمجة المشروع', tag: 'E' },
+              '11am': { text: 'قراءة كتاب', tag: 'V' }
+            }
+          }
+        }
+      })
+    );
+
+    const catalog = buildHourFrequencyCatalog(null);
+    expect(catalog[0]).toMatchObject({ text: 'برمجة المشروع', tag: 'E', count: 2 });
+
+    // Prefix match + frequency
+    const matches = matchHourSuggestions(catalog, 'برمجه');
+    expect(matches).toHaveLength(1);
+    expect(matches[0].text).toBe('برمجة المشروع');
+    expect(matches[0].tag).toBe('E');
+
+    // Hides suggestion once exact phrase is already typed
+    expect(matchHourSuggestions(catalog, 'برمجة المشروع')).toHaveLength(0);
+    // Requires at least 2 chars
+    expect(matchHourSuggestions(catalog, 'ب')).toHaveLength(0);
   });
 });

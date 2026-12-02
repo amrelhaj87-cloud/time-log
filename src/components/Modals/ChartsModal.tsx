@@ -1,14 +1,18 @@
-import React, { useState, useMemo } from 'react';
-import { TagCode, WeekData, DayData } from '../../types';
+import React, { useState, useMemo, useEffect } from 'react';
+import { TagCode, WeekData } from '../../types';
 import { TAGS_CONFIG, STRINGS, DAY_ABBR_EN, MONTH_NAMES, DAY_NAMES } from '../../constants/config';
 import { addDays, isoDate } from '../../utils/dateUtils';
+import { collectUserMergedDays, shiftYearMonth } from '../../utils/monthStats';
 import {
   X,
   BarChart3,
   TrendingUp,
   Calendar,
   PieChart,
-  CalendarDays
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw
 } from 'lucide-react';
 
 interface ChartsModalProps {
@@ -18,6 +22,7 @@ interface ChartsModalProps {
   weekData: WeekData;
   activeHoursKeys: string[];
   hideSleepTag?: boolean;
+  uid?: string | null;
   lang: 'ar' | 'en';
 }
 
@@ -28,10 +33,18 @@ export const ChartsModal: React.FC<ChartsModalProps> = ({
   weekData,
   activeHoursKeys,
   hideSleepTag = false,
+  uid = null,
   lang
 }) => {
   const [activeTab, setActiveTab] = useState<'week' | 'month'>('week');
+  const [monthOffset, setMonthOffset] = useState<number>(0);
   const t = STRINGS[lang];
+
+  useEffect(() => {
+    if (isOpen) {
+      setMonthOffset(0);
+    }
+  }, [isOpen, weekStart]);
 
   // 1. Calculate Weekly Totals & Breakdown
   const weekStats = useMemo(() => {
@@ -100,46 +113,20 @@ export const ChartsModal: React.FC<ChartsModalProps> = ({
     };
   }, [weekStart, weekData, activeHoursKeys, lang]);
 
-  // 2. Scan and aggregate Month Data from localStorage & current weekData
+  // 2. Scan and aggregate Month Data from current user's localStorage & in-memory weekData
   const monthStats = useMemo(() => {
-    const targetMonth = weekStart.getMonth();
-    const targetYear = weekStart.getFullYear();
-    const daysInMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+    const {
+      year: targetYear,
+      month: targetMonth,
+      daysInMonth
+    } = shiftYearMonth(weekStart.getFullYear(), weekStart.getMonth(), monthOffset);
     const monthTagTotals: Record<TagCode, number> = { E: 0, V: 0, R: 0, S: 0, SC: 0, SL: 0, '': 0 };
 
     let totalMonthLogged = 0;
     let monthDaysLoggedCount = 0;
     const dailyMonthData: Record<string, number> = {};
 
-    // Collect all days from localStorage
-    const allStorageKeys = Object.keys(localStorage);
-    const weekDataMaps: WeekData[] = [];
-
-    // Add current in-memory weekData first
-    weekDataMaps.push(weekData);
-
-    allStorageKeys.forEach((key) => {
-      if (key.startsWith('time_log_week_')) {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(key) || '{}');
-          if (parsed && parsed.days) {
-            weekDataMaps.push(parsed);
-          }
-        } catch {}
-      }
-    });
-
-    // Merge day data uniquely
-    const mergedDays: Record<string, DayData> = {};
-    weekDataMaps.forEach((wd) => {
-      if (wd && wd.days) {
-        Object.entries(wd.days).forEach(([ds, dData]) => {
-          if (!mergedDays[ds]) {
-            mergedDays[ds] = dData;
-          }
-        });
-      }
-    });
+    const mergedDays = collectUserMergedDays(uid, weekData);
 
     for (let day = 1; day <= daysInMonth; day++) {
       const d = new Date(targetYear, targetMonth, day);
@@ -182,7 +169,7 @@ export const ChartsModal: React.FC<ChartsModalProps> = ({
       avgPerDayInMonth,
       dailyMonthData
     };
-  }, [weekStart, weekData, activeHoursKeys]);
+  }, [weekStart, weekData, activeHoursKeys, uid, monthOffset]);
 
   if (!isOpen) return null;
 
@@ -401,17 +388,49 @@ export const ChartsModal: React.FC<ChartsModalProps> = ({
         {activeTab === 'month' && (
           <div className="flex flex-col gap-5 py-1">
             
-            {/* Month Header Banner */}
-            <div className="bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-indigo-500/10 border border-indigo-500/20 rounded-xl p-4 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-indigo-600 text-white shadow-xs">
+            {/* Month Header Banner with Prev/Next Month Navigation */}
+            <div className="bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-indigo-500/10 border border-indigo-500/20 rounded-xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 sm:gap-3">
+                <div className="p-2.5 rounded-xl bg-indigo-600 text-white shadow-xs shrink-0">
                   <CalendarDays className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm text-[var(--ink)]">
-                    {MONTH_NAMES[lang][monthStats.targetMonth]} {monthStats.targetYear}
-                  </h4>
-                  <p className="text-xs text-[var(--ink-soft)] mt-0.5">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => setMonthOffset((m) => m - 1)}
+                      className="p-1 rounded-lg bg-[var(--card)] hover:bg-indigo-50 dark:hover:bg-indigo-950/60 border border-[var(--line)] text-[var(--ink-soft)] hover:text-indigo-600 transition-all cursor-pointer"
+                      title={lang === 'ar' ? 'الشهر السابق' : 'Previous month'}
+                    >
+                      {lang === 'ar' ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+                    </button>
+
+                    <h4 className="font-bold text-sm text-[var(--ink)] min-w-[110px] text-center">
+                      {MONTH_NAMES[lang][monthStats.targetMonth]} {monthStats.targetYear}
+                    </h4>
+
+                    <button
+                      type="button"
+                      onClick={() => setMonthOffset((m) => m + 1)}
+                      className="p-1 rounded-lg bg-[var(--card)] hover:bg-indigo-50 dark:hover:bg-indigo-950/60 border border-[var(--line)] text-[var(--ink-soft)] hover:text-indigo-600 transition-all cursor-pointer"
+                      title={lang === 'ar' ? 'الشهر التالي' : 'Next month'}
+                    >
+                      {lang === 'ar' ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                    </button>
+
+                    {monthOffset !== 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setMonthOffset(0)}
+                        className="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-bold hover:bg-indigo-700 transition-all cursor-pointer inline-flex items-center gap-1"
+                        title={lang === 'ar' ? 'العودة للشهر الحالي' : 'Back to current month'}
+                      >
+                        <RotateCcw className="w-2.5 h-2.5" />
+                        <span>{lang === 'ar' ? 'الحالي' : 'Current'}</span>
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-xs text-[var(--ink-soft)] mt-1">
                     {lang === 'ar'
                       ? `إحصائيات شهرية مجمعة لـ ${monthStats.daysInMonth} يوماً`
                       : `Aggregated monthly data for ${monthStats.daysInMonth} days`}
@@ -419,7 +438,7 @@ export const ChartsModal: React.FC<ChartsModalProps> = ({
                 </div>
               </div>
 
-              <div className="text-end">
+              <div className="text-end ms-auto">
                 <span className="text-lg font-extrabold font-mono text-indigo-600 dark:text-indigo-400 block">
                   {monthStats.totalMonthLogged}h
                 </span>

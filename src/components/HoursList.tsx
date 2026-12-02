@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { HourEntry, TagCode, SleepSettings } from '../types';
-import { HOUR_LABELS, HOUR_PERIODS, SLEEP_ALLOWED_KEYS, STRINGS, HOURS_LIST } from '../constants/config';
+import { HOUR_LABELS, HOUR_PERIODS, SLEEP_ALLOWED_KEYS, STRINGS, HOURS_LIST, TAGS_CONFIG } from '../constants/config';
 import { getCurrentHourKey } from '../utils/dateUtils';
+import { buildHourFrequencyCatalog, matchHourSuggestions } from '../utils/searchUtils';
 import { TagPicker } from './TagPicker';
 import { ChevronDown, ChevronUp, ArrowDown, Moon, Sparkles, X, Check, Calendar } from 'lucide-react';
 
@@ -14,6 +15,7 @@ interface HoursListProps {
   onToggleSleepException: () => void;
   sleepHourKeys: string[];
   isToday: boolean;
+  uid?: string | null;
   googleCalendarEvents?: Record<string, { text: string; tag: TagCode }>;
   onDismissCalendarEvent?: (key: string) => void;
   onBatchApplyCalendarEvents?: () => void;
@@ -31,6 +33,7 @@ export const HoursList: React.FC<HoursListProps> = ({
   onToggleSleepException,
   sleepHourKeys,
   isToday,
+  uid = null,
   googleCalendarEvents = {},
   onDismissCalendarEvent,
   onBatchApplyCalendarEvents,
@@ -39,6 +42,13 @@ export const HoursList: React.FC<HoursListProps> = ({
   lang
 }) => {
   const t = STRINGS[lang];
+  const [focusedHourKey, setFocusedHourKey] = useState<string | null>(null);
+  const [dismissedQueryKey, setDismissedQueryKey] = useState<string | null>(null);
+
+  const frequencyCatalog = useMemo(
+    () => (focusedHourKey ? buildHourFrequencyCatalog(uid) : []),
+    [uid, focusedHourKey]
+  );
 
   // Helper to determine the period ID of the current hour
   const getCurrentPeriodId = (): string => {
@@ -366,6 +376,13 @@ export const HoursList: React.FC<HoursListProps> = ({
                   const nextKey = HOURS_LIST[HOURS_LIST.indexOf(key) + 1];
                   const calEvent = isToday && !entry.text.trim() ? googleCalendarEvents[key] : null;
                   const isCurrentHour = isToday && key === getCurrentHourKey();
+                  const showSuggestions =
+                    focusedHourKey === key &&
+                    entry.text.trim().length >= 2 &&
+                    dismissedQueryKey !== `${key}:${entry.text}`;
+                  const rowSuggestions = showSuggestions
+                    ? matchHourSuggestions(frequencyCatalog, entry.text, 3)
+                    : [];
 
                   return (
                     <div
@@ -404,8 +421,11 @@ export const HoursList: React.FC<HoursListProps> = ({
                         <input
                           id={`hour-input-${key}`}
                           type="text"
+                          autoComplete="off"
                           dir={lang === 'ar' ? 'rtl' : 'ltr'}
                           value={entry.text}
+                          onFocus={() => setFocusedHourKey(key)}
+                          onBlur={() => setFocusedHourKey((prev) => (prev === key ? null : prev))}
                           onChange={(e) => {
                             const val = e.target.value;
                             let newTag = entry.tag;
@@ -420,6 +440,19 @@ export const HoursList: React.FC<HoursListProps> = ({
                             onChangeHour(key, val, newTag, false);
                           }}
                           onKeyDown={(e) => {
+                            if (e.key === 'Escape' && rowSuggestions.length > 0) {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setDismissedQueryKey(`${key}:${entry.text}`);
+                              return;
+                            }
+                            if (e.key === 'Tab' && rowSuggestions.length > 0) {
+                              e.preventDefault();
+                              const top = rowSuggestions[0];
+                              onChangeHour(key, top.text, top.tag || entry.tag, true);
+                              setDismissedQueryKey(`${key}:${top.text}`);
+                              return;
+                            }
                             if (e.key === 'Enter') {
                               e.preventDefault();
                               if (calEvent && !entry.text.trim()) {
@@ -494,6 +527,62 @@ export const HoursList: React.FC<HoursListProps> = ({
                                 <X className="w-3.5 h-3.5" />
                               </button>
                             )}
+                          </div>
+                        )}
+
+                        {/* Smart Frequent-Activity Autocomplete Dropdown */}
+                        {rowSuggestions.length > 0 && (
+                          <div
+                            role="listbox"
+                            className="absolute top-full inset-x-0 mt-1 z-30 bg-[var(--card)] border border-[var(--line)] rounded-xl shadow-xl p-1 flex flex-col gap-0.5 animate-in fade-in duration-100"
+                          >
+                            {rowSuggestions.map((s, idx) => {
+                              const tagCfg = s.tag ? TAGS_CONFIG[s.tag] : null;
+                              return (
+                                <button
+                                  key={s.normText}
+                                  type="button"
+                                  role="option"
+                                  aria-selected={idx === 0}
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    onChangeHour(key, s.text, s.tag || entry.tag, true);
+                                    setDismissedQueryKey(`${key}:${s.text}`);
+                                  }}
+                                  className={`w-full px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between gap-2 text-start transition-colors cursor-pointer ${
+                                    idx === 0
+                                      ? 'bg-indigo-50/80 dark:bg-indigo-950/50 text-[var(--ink)]'
+                                      : 'hover:bg-[var(--bg)] text-[var(--ink)]'
+                                  }`}
+                                >
+                                  <span className="font-medium truncate">{s.text}</span>
+                                  <span className="flex items-center gap-1.5 shrink-0">
+                                    {s.count > 1 && (
+                                      <span className="text-[10px] font-mono text-[var(--ink-faint)]">
+                                        ×{s.count}
+                                      </span>
+                                    )}
+                                    {tagCfg && s.tag && (
+                                      <span
+                                        className="px-1.5 py-0.5 rounded text-[10px] font-bold font-mono"
+                                        style={{
+                                          backgroundColor: tagCfg.bgTint,
+                                          color: tagCfg.color,
+                                          border: `1px solid ${tagCfg.color}`
+                                        }}
+                                      >
+                                        {s.tag}
+                                      </span>
+                                    )}
+                                    {idx === 0 && (
+                                      <kbd className="hidden sm:inline-block px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--line)] text-[9px] font-mono text-[var(--ink-soft)]">
+                                        Tab
+                                      </kbd>
+                                    )}
+                                  </span>
+                                </button>
+                              );
+                            })}
                           </div>
                         )}
                       </div>
