@@ -429,3 +429,11 @@
   2. إضافة قيود المواقع الأربعة المصرّح بها (`time-log-rouge.vercel.app/*`، `time-log-ad714.firebaseapp.com/*`، `localhost:3000/*`، `localhost:4173/*`) وحفظها على مفتاح `time-log-web (auto created by Firebase)` (`AIzaSyDVen…`).
   3. التحقق من مفتاح reCAPTCHA Classic v3 اليتيم (`6Ld8CzIu…`، بصفر طلبات) في مشروع `Hermes` وحذفه مع الإبقاء على المفتاح الفعّال في `time-log-ad714`.
 - **النتيجة:** إغلاق قسم الأمان (#38) بالكامل وحذفه من `NEXT_STEPS.md`.
+
+### 2026-12-05 — إضافة كروم الخفيفة (Chrome Companion Extension #56، v5.4)
+- **السياق:** تنفيذ البند #56 من `NEXT_STEPS.md` تحت نفس إصدار اليوم `v5.4` لبناء إضافة مرافقة خفيفة في `chrome-extension/` للتثبيت المحلي (`Load unpacked`).
+- **القرارات المعمارية:**
+  1. **صلاحيات محدودة للخصوصية:** الاكتفاء بـ `contextMenus` + `host_permissions` على `https://time-log-rouge.vercel.app/*` فقط دون طلب صلاحية `tabs` العامة، حتى لا تطلع الإضافة على عناوين أو روابط بقية التبويبات في متصفح المستخدم.
+  2. **العدّاد الحي بلا كود إضافي في تطبيق الويب:** استنتاج الشارة (`25m` للتركيز بالبنفسجي `#6366F1`، `5m` للاستراحة بالأخضر `#10B981`، و`✓` بالكهرماني `#F59E0B` عند الانتهاء) مباشرةً من `tab.title` الذي يحدّثه `usePomodoroTabTitle` أصلاً — أي صفر اقتران (`zero coupling`) أو `content scripts` محقونة.
+  3. **الحفاظ على Auth وApp Check:** فتح الموقع الحي في نافذة `popup` (`460×780`) يبقي الجلسة، التخزين المحلي، وFirebase App Check داخل الأصل الرسمي `time-log-rouge.vercel.app` بدون أي استثناءات أمان.
+- **ما استُبعد:** كتابة بيانات Firestore من داخل الإضافة مباشرة، وحقن `content scripts` في صفحات التطبيق.
