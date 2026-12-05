@@ -1,11 +1,14 @@
 // Service Worker for "سجل الوقت - Time Log"
-const CACHE_NAME = 'timelog-pwa-v1';
+const CACHE_NAME = 'timelog-pwa-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
   '/icon.svg',
-  '/icon-maskable.svg'
+  '/icon-maskable.svg',
+  '/icon-192.png',
+  '/notif-focus-done.png',
+  '/notif-break-done.png'
 ];
 
 // Install Event: Pre-cache app shell

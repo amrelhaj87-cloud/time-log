@@ -8,7 +8,8 @@ import {
   isNotifyEnabled,
   setNotifyEnabled,
   ensureNotificationPermission,
-  showTimerNotification
+  showTimerNotification,
+  buildTimerNotificationPayload
 } from '../utils/timerAlerts';
 import {
   ambientAudio,
@@ -297,24 +298,20 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
       soundManager.playBreakCompleteChime();
     }
 
+    const completedMins = Math.max(1, Math.round(totalSeconds / 60));
+
     if (isNotifyEnabled() && (document.hidden || !document.hasFocus())) {
-      const finishedFocus = mode === 'focus';
-      showTimerNotification(
-        lang === 'ar'
-          ? finishedFocus
-            ? '🎯 انتهت جلسة التركيز!'
-            : '☕ انتهت الاستراحة!'
-          : finishedFocus
-            ? '🎯 Focus session finished!'
-            : '☕ Break is over!',
-        lang === 'ar'
-          ? finishedFocus
-            ? 'أحسنت! ارجع للتطبيق لتصنيف الجلسة وأخذ استراحة.'
-            : 'ارجع للتطبيق لبدء جلسة تركيز جديدة.'
-          : finishedFocus
-            ? 'Great work! Return to the app to tag the session.'
-            : 'Return to the app for a new focus session.'
-      );
+      const payload = buildTimerNotificationPayload({
+        mode,
+        minutes: completedMins,
+        taskText,
+        lang
+      });
+      showTimerNotification(payload.title, payload.body, {
+        image: payload.image,
+        icon: payload.icon,
+        tag: payload.tag
+      });
       setIsAlertFlashing(true);
       try {
         window.focus();
@@ -333,7 +330,6 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
       // Ignore confetti errors in headless/restricted environments
     }
 
-    const completedMins = Math.round(totalSeconds / 60);
     setLastCompletedMins(completedMins);
 
     if (mode === 'focus') {
