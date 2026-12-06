@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, Heart, Mail, Smartphone } from 'lucide-react';
+import { Check, Heart, MessageCircle, Share2 } from 'lucide-react';
 import { APP_VERSION, STRINGS } from '../constants/config';
 import { shareOrCopyApp } from '../utils/shareApp';
 import { isStandalonePWA } from '../services/pwaService';
@@ -88,93 +88,129 @@ export const AppFooter: React.FC<AppFooterProps> = ({
     }
   };
 
-  const pillClass =
-    'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40 transition-all shadow-2xs cursor-pointer';
-
   return (
-    <footer className="text-center text-xs text-[var(--ink-soft)] mt-7 mb-4 flex flex-col items-center justify-center gap-2 no-print select-none">
-      {/* Quick-action pills moved out of Settings (#57) */}
-      <div className="flex flex-wrap items-center justify-center gap-2 mb-1 px-2">
-        <button type="button" onClick={onOpenGuide} className={pillClass}>
-          <BookOpen className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-          <span>{lang === 'ar' ? 'دليل تسجيل الوقت' : 'Time Log Guide'}</span>
-        </button>
-
-        <button type="button" onClick={onOpenContact} className={pillClass}>
-          <Mail className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-          <span>{lang === 'ar' ? 'اقتراح أو رسالة' : 'Feedback'}</span>
-        </button>
-
-        <KofiButton username="zerocold" lang={lang} variant="pill" />
-
-        <button
-          type="button"
-          onClick={handleLike}
-          disabled={liked || isLiking}
-          aria-pressed={liked}
-          title={
-            liked
-              ? lang === 'ar'
-                ? 'شكراً لإعجابك بالتطبيق!'
-                : 'Thanks for liking Time Log!'
-              : lang === 'ar'
-                ? 'أعجبني التطبيق'
-                : 'Like this app'
-          }
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all shadow-2xs ${
-            liked
-              ? 'border-rose-300 dark:border-rose-700/70 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 cursor-default'
-              : 'border-[var(--line)] bg-[var(--card)] text-[var(--ink)] hover:border-rose-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer active:scale-95'
-          }`}
-        >
-          <Heart className={`w-3.5 h-3.5 ${liked ? 'text-rose-500 fill-rose-500' : 'text-rose-500'}`} />
-          <span>{lang === 'ar' ? 'أعجبني' : 'Like'}</span>
-          {likeCount !== null && (
-            <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300">
-              {formatLikeCount(likeCount, lang)}
+    <footer className="mt-7 mb-4 no-print select-none rounded-2xl overflow-hidden border border-[var(--line)] shadow-2xs">
+      {/* Top theme-aware action band (#57) */}
+      <div className="bg-indigo-50/90 dark:bg-indigo-950/35 px-4 sm:px-6 py-4 text-center">
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleLike}
+            disabled={liked || isLiking}
+            aria-pressed={liked}
+            title={
+              liked
+                ? lang === 'ar'
+                  ? 'شكراً لإعجابك بالتطبيق!'
+                  : 'Thanks for liking Time Log!'
+                : lang === 'ar'
+                  ? 'أعجبني التطبيق'
+                  : 'Like this app'
+            }
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-xs ${
+              liked
+                ? 'bg-rose-600 text-white cursor-default'
+                : 'bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer active:scale-95'
+            }`}
+          >
+            <Heart className={`w-4 h-4 shrink-0 ${liked ? 'fill-current' : ''}`} />
+            <span>
+              {lang === 'ar'
+                ? liked
+                  ? 'شكراً لإعجابك!'
+                  : 'أعجبني التطبيق'
+                : liked
+                  ? 'Thanks!'
+                  : 'I like this app'}
             </span>
-          )}
-        </button>
-
-        {/* Placed last so hiding it when running as an installed PWA doesn't shift sibling buttons */}
-        {!isStandalone && (
-          <button type="button" onClick={onOpenPwaModal} className={pillClass}>
-            <Smartphone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>{lang === 'ar' ? 'تثبيت التطبيق' : 'Install App'}</span>
+            {likeCount !== null && (
+              <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-white/20 text-white">
+                {formatLikeCount(likeCount, lang)}
+              </span>
+            )}
           </button>
-        )}
+
+          <button
+            type="button"
+            onClick={onOpenContact}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-200/80 dark:border-indigo-800/60 bg-[var(--card)] text-[var(--ink)] hover:border-indigo-400 dark:hover:border-indigo-500 transition-all shadow-2xs cursor-pointer active:scale-95"
+          >
+            <MessageCircle className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+            <span>{lang === 'ar' ? 'اقتراح أو رسالة' : 'Feedback'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleShare}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-200/80 dark:border-indigo-800/60 bg-[var(--card)] text-[var(--ink)] hover:border-indigo-400 dark:hover:border-indigo-500 transition-all shadow-2xs cursor-pointer active:scale-95"
+          >
+            {feedback ? (
+              <Check className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            ) : (
+              <Share2 className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+            )}
+            <span>
+              {feedback === 'copied'
+                ? lang === 'ar'
+                  ? 'تم نسخ الرابط ✓'
+                  : 'Link copied ✓'
+                : feedback === 'shared'
+                  ? lang === 'ar'
+                    ? 'تمت المشاركة ✓'
+                    : 'Shared ✓'
+                  : lang === 'ar'
+                    ? 'شارك مع صديق'
+                    : 'Share with a friend'}
+            </span>
+          </button>
+        </div>
       </div>
 
-      <p className="text-[11px] text-[var(--ink-faint)]">{STRINGS[lang].footer}</p>
-      <div className="text-[11px] font-medium text-[var(--ink-soft)] flex items-center gap-1.5 flex-wrap justify-center">
-        <span>© 2026 zerocold · {lang === 'ar' ? 'مفتوح المصدر (MIT)' : 'Open source (MIT)'}</span>
-        <span className="text-[var(--line)]">•</span>
-        <a href="/privacy/" target="_blank" rel="noopener" className="underline hover:text-[var(--ink)]">
-          {lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy'}
-        </a>
-        <span className="text-[var(--line)]">•</span>
-        <button
-          type="button"
-          onClick={handleShare}
-          className="underline hover:text-[var(--ink)] cursor-pointer"
-        >
-          {feedback === 'copied'
-            ? lang === 'ar'
-              ? 'تم نسخ الرابط ✓'
-              : 'Link copied ✓'
-            : feedback === 'shared'
-              ? lang === 'ar'
-                ? 'تمت المشاركة ✓'
-                : 'Shared ✓'
-              : lang === 'ar'
-                ? 'شارك التطبيق'
-                : 'Share app'}
-        </button>
-      </div>
-      <div className="flex items-center justify-center pt-0.5">
-        <span className="bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-400 font-mono px-2.5 py-0.5 rounded-md text-[10px] font-semibold shadow-2xs">
-          {lang === 'ar' ? `الإصدار ${APP_VERSION}` : `Version ${APP_VERSION}`}
-        </span>
+      {/* Bottom minimalist strip */}
+      <div className="bg-[var(--card)] border-t border-[var(--line)] px-4 py-3.5 text-center flex flex-col items-center justify-center gap-2 text-[11px] text-[var(--ink-soft)]">
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium">
+          <button
+            type="button"
+            onClick={onOpenGuide}
+            className="hover:text-[var(--ink)] underline-offset-2 hover:underline cursor-pointer"
+          >
+            {lang === 'ar' ? 'دليل تسجيل الوقت' : 'Time Log Guide'}
+          </button>
+          <span aria-hidden="true" className="text-[var(--line)]">·</span>
+          <a
+            href="/privacy/"
+            target="_blank"
+            rel="noopener"
+            className="hover:text-[var(--ink)] underline-offset-2 hover:underline"
+          >
+            {lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy'}
+          </a>
+          <span aria-hidden="true" className="text-[var(--line)]">·</span>
+          <KofiButton username="zerocold" lang={lang} variant="link" />
+          {/* Placed last with its separator so hiding it in standalone PWA mode leaves no trailing dot */}
+          {!isStandalone && (
+            <>
+              <span aria-hidden="true" className="text-[var(--line)]">·</span>
+              <button
+                type="button"
+                onClick={onOpenPwaModal}
+                className="hover:text-[var(--ink)] underline-offset-2 hover:underline cursor-pointer"
+              >
+                {lang === 'ar' ? 'تثبيت التطبيق' : 'Install App'}
+              </button>
+            </>
+          )}
+        </div>
+
+        <p className="text-[11px] text-[var(--ink-faint)] leading-relaxed">
+          {STRINGS[lang].footer} · © 2026 zerocold · {lang === 'ar' ? 'مفتوح المصدر (MIT)' : 'Open source (MIT)'}
+        </p>
+
+        <div className="flex items-center justify-center pt-0.5">
+          <span className="bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-400 font-mono px-2.5 py-0.5 rounded-md text-[10px] font-semibold shadow-2xs">
+            {lang === 'ar' ? `الإصدار ${APP_VERSION}` : `Version ${APP_VERSION}`}
+          </span>
+        </div>
       </div>
     </footer>
   );
