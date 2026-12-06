@@ -56,7 +56,6 @@ export async function incrementAppLikesCount(): Promise<number | null> {
   try {
     await loadFirebase();
     if (!db) {
-      markAppLikedLocally();
       return null;
     }
     const { runTransaction } = await import('firebase/firestore');
@@ -77,7 +76,6 @@ export async function incrementAppLikesCount(): Promise<number | null> {
     markAppLikedLocally();
     return newCount;
   } catch {
-    markAppLikedLocally();
     return null;
   }
 }

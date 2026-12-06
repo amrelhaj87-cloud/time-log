@@ -837,6 +837,7 @@ export default function App() {
     if (todoDrawerOpen) { setTodoDrawerOpen(false); return true; }
     if (authModalOpen) { setAuthModalOpen(false); return true; }
     if (settingsModalOpen) { setSettingsModalOpen(false); return true; }
+    if (contactModalOpen) { setContactModalOpen(false); return true; }
     if (guideModalOpen) { setGuideModalOpen(false); return true; }
     if (chartsModalOpen) { setChartsModalOpen(false); return true; }
     if (dayDistModalOpen) { setDayDistModalOpen(false); return true; }

@@ -3,8 +3,16 @@ import {
   LIKES_STORAGE_KEY,
   formatLikeCount,
   hasLikedAppLocally,
+  incrementAppLikesCount,
   markAppLikedLocally
 } from './appLikes';
+
+vi.mock('./firebase', () => ({
+  db: null,
+  doc: vi.fn(),
+  getDoc: vi.fn(),
+  loadFirebase: vi.fn().mockResolvedValue(undefined)
+}));
 
 describe('appLikes helpers', () => {
   beforeEach(() => {
@@ -36,6 +44,13 @@ describe('appLikes helpers', () => {
     markAppLikedLocally();
     expect(localStorage.getItem(LIKES_STORAGE_KEY)).toBe('1');
     expect(hasLikedAppLocally()).toBe(true);
+  });
+
+  it('does not mark localStorage when Firestore is unavailable', async () => {
+    expect(hasLikedAppLocally()).toBe(false);
+    const res = await incrementAppLikesCount();
+    expect(res).toBeNull();
+    expect(hasLikedAppLocally()).toBe(false);
   });
 
   it('formats like counts concisely for ar and en', () => {

@@ -68,14 +68,21 @@ export const AppFooter: React.FC<AppFooterProps> = ({
 
   const handleLike = async () => {
     if (liked || isLiking) return;
+    const prevCount = likeCount;
     setLiked(true);
     setIsLiking(true);
-    setLikeCount((prev) => (prev ?? 0) + 1);
+    setLikeCount((prev) => (prev !== null ? prev + 1 : 1));
     try {
       const next = await incrementAppLikesCount();
       if (typeof next === 'number') {
         setLikeCount(next);
+      } else {
+        setLiked(false);
+        setLikeCount(prevCount);
       }
+    } catch {
+      setLiked(false);
+      setLikeCount(prevCount);
     } finally {
       setIsLiking(false);
     }
@@ -123,7 +130,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
           <Heart className={`w-3.5 h-3.5 ${liked ? 'text-rose-500 fill-rose-500' : 'text-rose-500'}`} />
           <span>{lang === 'ar' ? 'أعجبني' : 'Like'}</span>
           {likeCount !== null && (
-            <span className="font-mono text-[11px] px-1.5 py-0.2 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300">
+            <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300">
               {formatLikeCount(likeCount, lang)}
             </span>
           )}

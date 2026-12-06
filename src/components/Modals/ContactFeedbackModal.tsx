@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { X } from 'lucide-react';
 import { ContactFeedbackForm } from '../Settings/ContactFeedbackForm';
 
@@ -9,15 +9,6 @@ interface ContactFeedbackModalProps {
 }
 
 export const ContactFeedbackModal: React.FC<ContactFeedbackModalProps> = ({ isOpen, onClose, lang }) => {
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen, onClose]);
-
   if (!isOpen) return null;
 
   return (
