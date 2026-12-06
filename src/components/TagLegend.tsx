@@ -16,7 +16,7 @@ export const TagLegend: React.FC<TagLegendProps> = ({ lang, hideSleepTag = false
   );
 
   return (
-    <div className="bg-[var(--card)] border border-[var(--line)] rounded-xl p-3 shadow-xs flex flex-col items-center gap-2 my-2">
+    <div className="bg-[var(--card)] border border-[var(--line)] rounded-xl p-3 shadow-xs flex flex-col items-center gap-2">
       <span className="text-[11px] font-semibold text-[var(--ink-soft)] text-center">
         {t.tagLegendTitle}
       </span>

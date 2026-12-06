@@ -89,7 +89,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
   };
 
   return (
-    <footer className="mt-7 mb-4 no-print select-none rounded-2xl overflow-hidden border border-[var(--line)] shadow-2xs">
+    <footer className="mt-1.5 mb-4 no-print select-none rounded-2xl overflow-hidden border border-[var(--line)] shadow-2xs">
       {/* Top theme-aware action band (#57) */}
       <div className="bg-indigo-50/90 dark:bg-indigo-950/35 px-4 sm:px-6 py-4 text-center">
         <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -202,13 +202,12 @@ export const AppFooter: React.FC<AppFooterProps> = ({
           )}
         </div>
 
-        <p className="text-[11px] text-[var(--ink-faint)] leading-relaxed">
-          {STRINGS[lang].footer} · © 2026 zerocold · {lang === 'ar' ? 'مفتوح المصدر (MIT)' : 'Open source (MIT)'}
-        </p>
+        <p className="text-[11px] text-[var(--ink-faint)] leading-relaxed">{STRINGS[lang].footer}</p>
 
-        <div className="flex items-center justify-center pt-0.5">
-          <span className="bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-400 font-mono px-2.5 py-0.5 rounded-md text-[10px] font-semibold shadow-2xs">
-            {lang === 'ar' ? `الإصدار ${APP_VERSION}` : `Version ${APP_VERSION}`}
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-[var(--ink-soft)] pt-0.5">
+          <span>© 2026 zerocold · {lang === 'ar' ? 'مفتوح المصدر (MIT)' : 'Open source (MIT)'}</span>
+          <span className="bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-400 font-mono px-2 py-0.5 rounded-md text-[10px] font-semibold shadow-2xs">
+            {APP_VERSION}
           </span>
         </div>
       </div>
