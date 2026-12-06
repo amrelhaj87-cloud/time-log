@@ -49,3 +49,4 @@ export const TodoInboxDrawer = makeLazyModal(() => import('./Modals/TodoInboxDra
 export const MorningNudgeModal = makeLazyModal(() => import('./Modals/MorningNudgeModal'), 'MorningNudgeModal');
 export const EveningWrapUpModal = makeLazyModal(() => import('./Modals/EveningWrapUpModal'), 'EveningWrapUpModal');
 export const GlobalSearchModal = makeLazyModal(() => import('./Modals/GlobalSearchModal'), 'GlobalSearchModal');
+export const ContactFeedbackModal = makeLazyModal(() => import('./Modals/ContactFeedbackModal'), 'ContactFeedbackModal');

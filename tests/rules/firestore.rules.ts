@@ -12,7 +12,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment
 } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, getDocs, collection, setDoc } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, getDocs, collection, setDoc, updateDoc } from 'firebase/firestore';
 
 let env: RulesTestEnvironment;
 
@@ -143,5 +143,31 @@ describe('account deletion', () => {
       const snap = await assertSucceeds(getDocs(collection(db, col)));
       for (const d of snap.docs) await assertSucceeds(deleteDoc(d.ref));
     }
+  });
+});
+
+describe('public likes', () => {
+  const likesPath = 'artifacts/time-log-app/public/likes';
+
+  it('lets a guest read, create at count=1, and update strictly by +1', async () => {
+    const guest = env.unauthenticatedContext().firestore();
+    await assertSucceeds(getDoc(doc(guest, likesPath)));
+    await assertSucceeds(setDoc(doc(guest, likesPath), { count: 1, updatedAt: NOW }));
+    await assertSucceeds(updateDoc(doc(guest, likesPath), { count: 2, updatedAt: NOW }));
+  });
+
+  it('rejects arbitrary values, jumps, decrements, extra fields, deletions, and other public docs', async () => {
+    const guest = env.unauthenticatedContext().firestore();
+    await assertFails(setDoc(doc(guest, likesPath), { count: 5, updatedAt: NOW }));
+    await assertFails(setDoc(doc(guest, likesPath), { count: 0, updatedAt: NOW }));
+    await assertFails(setDoc(doc(guest, likesPath), { count: '1', updatedAt: NOW }));
+    await assertFails(setDoc(doc(guest, likesPath), { count: 1, updatedAt: NOW, junk: true }));
+    await assertFails(setDoc(doc(guest, 'artifacts/time-log-app/public/other'), { count: 1, updatedAt: NOW }));
+
+    await assertSucceeds(setDoc(doc(guest, likesPath), { count: 1, updatedAt: NOW }));
+    await assertFails(updateDoc(doc(guest, likesPath), { count: 10, updatedAt: NOW }));
+    await assertFails(updateDoc(doc(guest, likesPath), { count: 0, updatedAt: NOW }));
+    await assertFails(updateDoc(doc(guest, likesPath), { count: 2, updatedAt: NOW, junk: 1 }));
+    await assertFails(deleteDoc(doc(guest, likesPath)));
   });
 });

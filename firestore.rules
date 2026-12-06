@@ -70,5 +70,23 @@ service cloud.firestore {
         && request.resource.data.items.size() <= 2000
         && isTimestampString(request.resource.data.updatedAt);
     }
+
+    // Public app likes counter: single document 'likes', get-only,
+    // create at count=1 or increment count strictly by +1 (protected by App Check).
+    match /artifacts/time-log-app/public/{docId} {
+      allow get: if docId == 'likes';
+      allow create: if docId == 'likes'
+        && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+        && request.resource.data.count is int
+        && request.resource.data.count == 1
+        && isTimestampString(request.resource.data.updatedAt);
+      allow update: if docId == 'likes'
+        && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+        && resource.data.count is int
+        && request.resource.data.count is int
+        && request.resource.data.count == resource.data.count + 1
+        && isTimestampString(request.resource.data.updatedAt);
+      allow delete: if false;
+    }
   }
 }

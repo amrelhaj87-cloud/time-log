@@ -66,7 +66,8 @@ import {
   TodoInboxDrawer,
   MorningNudgeModal,
   EveningWrapUpModal,
-  GlobalSearchModal
+  GlobalSearchModal,
+  ContactFeedbackModal
 } from './components/lazyModals';
 import { computeDayStats, collectAllDays } from './utils/dayStats';
 import { getBirthdayInfo, isBirthdayToday } from './utils/birthday';
@@ -242,6 +243,8 @@ export default function App() {
     setGuideModalOpen,
     globalSearchOpen,
     setGlobalSearchOpen,
+    contactModalOpen,
+    setContactModalOpen,
     pomoBgState,
     setPomoBgState
   } = useModalState();
@@ -1132,7 +1135,12 @@ export default function App() {
         <TagLegend lang={lang} hideSleepTag={sleepSettings.enabled} />
       </div>
 
-      <AppFooter lang={lang} />
+      <AppFooter
+        lang={lang}
+        onOpenGuide={() => setGuideModalOpen(true)}
+        onOpenContact={() => setContactModalOpen(true)}
+        onOpenPwaModal={() => setPwaModalOpen(true)}
+      />
 
       {/* All Modals */}
       <SettingsModal
@@ -1217,8 +1225,6 @@ export default function App() {
         isSyncingAllWeeks={isSyncingAllWeeks}
         isUserLoggedIn={!!currentUser}
         onBeforeDeleteData={discardPendingSave}
-        onOpenPwaModal={() => setPwaModalOpen(true)}
-        onOpenGuide={() => setGuideModalOpen(true)}
         darkMode={isDarkEffective}
         onToggleDarkMode={handleCycleThemeMode}
         themeMode={themeMode}
@@ -1238,6 +1244,12 @@ export default function App() {
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
         onSuccess={() => loadWeekData(weekStart, auth?.currentUser || null)}
+        lang={lang}
+      />
+
+      <ContactFeedbackModal
+        isOpen={contactModalOpen}
+        onClose={() => setContactModalOpen(false)}
         lang={lang}
       />
 

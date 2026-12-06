@@ -4,9 +4,29 @@ interface KofiButtonProps {
   username?: string;
   className?: string;
   lang?: 'ar' | 'en';
+  variant?: 'default' | 'pill';
 }
 
-export default function KofiButton({ username = "zerocold", className = "", lang = 'en' }: KofiButtonProps) {
+export default function KofiButton({
+  username = 'zerocold',
+  className = '',
+  lang = 'en',
+  variant = 'default'
+}: KofiButtonProps) {
+  if (variant === 'pill') {
+    return (
+      <a
+        href={`https://ko-fi.com/${username}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-[#ff5e5b]/30 bg-[#ff5e5b]/10 text-[#ff5e5b] hover:bg-[#ff5e5b] hover:text-white transition-all cursor-pointer ${className}`}
+      >
+        <span aria-hidden="true">☕</span>
+        <span>{lang === 'ar' ? 'ادعمني بقهوة' : 'Buy me a coffee'}</span>
+      </a>
+    );
+  }
+
   return (
     <a
       href={`https://ko-fi.com/${username}`}

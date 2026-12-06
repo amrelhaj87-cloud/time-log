@@ -16,7 +16,6 @@ import { AppearanceAndSoundRows } from '../Settings/AppearanceAndSoundRows';
 import { DisplayAndMindfulRows } from '../Settings/DisplayAndMindfulRows';
 import { ScheduleAndAgeRows } from '../Settings/ScheduleAndAgeRows';
 import { SyncAndLinksRows } from '../Settings/SyncAndLinksRows';
-import { ContactFeedbackForm } from '../Settings/ContactFeedbackForm';
 import './settingsFlat.css';
 
 interface SettingsModalProps {
@@ -65,8 +64,6 @@ interface SettingsModalProps {
   isUserLoggedIn?: boolean;
   /** Drops a pending cloud save right before the user deletes their data. */
   onBeforeDeleteData?: () => void;
-  onOpenPwaModal: () => void;
-  onOpenGuide: () => void;
   darkMode: boolean;
   onToggleDarkMode: () => void;
   themeMode?: ThemeMode;
@@ -123,8 +120,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   isSyncingAllWeeks = false,
   isUserLoggedIn = false,
   onBeforeDeleteData,
-  onOpenPwaModal,
-  onOpenGuide,
   themeMode = 'light',
   isDarkEffective = false,
   onChangeThemeMode,
@@ -257,16 +252,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onConnectGCal={onConnectGCal}
               onDisconnectGCal={onDisconnectGCal}
               onToggleCalSync={onToggleCalSync}
-              onCloseModal={onClose}
-              onOpenPwaModal={onOpenPwaModal}
-              onOpenGuide={onOpenGuide}
               shareFeedback={shareFeedback}
               onShareApp={handleShareApp}
               lang={lang}
             />
           </div>
-
-          <ContactFeedbackForm lang={lang} />
 
           {/* Delete account / local data (privacy policy §6) */}
           <DeleteDataSection

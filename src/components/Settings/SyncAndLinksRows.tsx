@@ -1,18 +1,6 @@
 import React from 'react';
-import {
-  ArrowUpRight,
-  BookOpen,
-  Calendar,
-  Check,
-  Cloud,
-  MessageCircle,
-  RefreshCw,
-  Share2,
-  Smartphone
-} from 'lucide-react';
-import { STRINGS } from '../../constants/config';
+import { Calendar, Check, Cloud, MessageCircle, RefreshCw, Share2 } from 'lucide-react';
 import { buildWhatsAppShareUrl } from '../../utils/shareApp';
-import KofiButton from '../KofiButton';
 import { SettingsSwitch } from './SettingsSwitch';
 
 interface SyncAndLinksRowsProps {
@@ -28,9 +16,6 @@ interface SyncAndLinksRowsProps {
   onConnectGCal: () => void;
   onDisconnectGCal?: () => void;
   onToggleCalSync: (enabled: boolean) => void;
-  onCloseModal: () => void;
-  onOpenPwaModal: () => void;
-  onOpenGuide: () => void;
   shareFeedback: 'shared' | 'copied' | null;
   onShareApp: () => void;
   lang: 'ar' | 'en';
@@ -38,7 +23,7 @@ interface SyncAndLinksRowsProps {
 
 /**
  * Direct fragment children of `.settings-flat`:
- * Full Cloud Sync, Google Calendar Sync, PWA Install, Guide, Share App, and Ko-fi Support.
+ * Full Cloud Sync, Google Calendar Sync, and Share App.
  */
 export const SyncAndLinksRows: React.FC<SyncAndLinksRowsProps> = ({
   isUserLoggedIn,
@@ -53,15 +38,10 @@ export const SyncAndLinksRows: React.FC<SyncAndLinksRowsProps> = ({
   onConnectGCal,
   onDisconnectGCal,
   onToggleCalSync,
-  onCloseModal,
-  onOpenPwaModal,
-  onOpenGuide,
   shareFeedback,
   onShareApp,
   lang
 }) => {
-  const t = STRINGS[lang];
-
   return (
     <>
       {/* Auto Cloud Sync Card */}
@@ -207,57 +187,6 @@ export const SyncAndLinksRows: React.FC<SyncAndLinksRowsProps> = ({
         </div>
       </div>
 
-      {/* PWA / Install Application Card */}
-      <div className="bg-[var(--bg)] border border-[var(--line)] rounded-xl p-3.5 flex items-center justify-between shadow-xs">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
-            <Smartphone className="w-4 h-4" />
-          </div>
-          <div>
-            <h4 className="font-bold text-xs text-[var(--ink)] block">{t.appInstallSectionTitle}</h4>
-            <span className="text-[11px] text-[var(--ink-soft)]">
-              {lang === 'ar' ? 'الشاشة الرئيسية' : 'Home Screen'}
-            </span>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            onCloseModal();
-            onOpenPwaModal();
-          }}
-          className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs cursor-pointer transition-all shadow-xs whitespace-nowrap"
-        >
-          {lang === 'ar' ? 'تثبيت' : 'Install'}
-        </button>
-      </div>
-
-      {/* Time Log Comprehensive Guide Card */}
-      <div className="bg-[var(--bg)] border border-[var(--line)] rounded-xl p-3.5 flex items-center justify-between shadow-xs">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-indigo-600 text-white shadow-xs">
-            <BookOpen className="w-4 h-4" />
-          </div>
-          <div>
-            <h4 className="font-bold text-xs text-[var(--ink)] block">{t.guideSettingsLabel}</h4>
-            <span className="text-[11px] text-[var(--ink-soft)]">
-              {lang === 'ar' ? 'فلسفة التاقات والأهداف' : 'Tags & Philosophy'}
-            </span>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            onCloseModal();
-            onOpenGuide();
-          }}
-          className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs cursor-pointer transition-all shadow-xs whitespace-nowrap flex items-center gap-1"
-        >
-          <span>{t.txtGuideSettingsBtn}</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </button>
-      </div>
-
       {/* Share App Card */}
       <div className="bg-[var(--bg)] border border-[var(--line)] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-xs sm:col-span-2">
         <div className="flex items-center gap-2.5">
@@ -306,24 +235,6 @@ export const SyncAndLinksRows: React.FC<SyncAndLinksRowsProps> = ({
             </span>
           </button>
         </div>
-      </div>
-
-      {/* Ko-fi Support Card */}
-      <div className="bg-[var(--bg)] border border-[var(--line)] rounded-xl p-3.5 flex items-center justify-between shadow-xs sm:col-span-2">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-[#ff5e5b]/10 text-[#ff5e5b] shrink-0">
-            <span className="text-base">☕</span>
-          </div>
-          <div>
-            <h4 className="font-bold text-xs text-[var(--ink)] block">
-              {lang === 'ar' ? 'ادعم استمرار وتطوير التطبيق' : 'Support App Development'}
-            </h4>
-            <span className="text-[11px] text-[var(--ink-soft)]">
-              {lang === 'ar' ? 'عبر منصة Ko-fi' : 'via Ko-fi'}
-            </span>
-          </div>
-        </div>
-        <KofiButton username="zerocold" lang={lang} />
       </div>
     </>
   );

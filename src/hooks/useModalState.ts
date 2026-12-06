@@ -22,6 +22,7 @@ export function useModalState() {
   const [pwaModalOpen, setPwaModalOpen] = useState(false);
   const [guideModalOpen, setGuideModalOpen] = useState(false);
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
+  const [contactModalOpen, setContactModalOpen] = useState(false);
   const [pomoBgState, setPomoBgState] = useState<PomoBgState>({
     isRunning: false,
     timeFormatted: '25:00',
@@ -51,6 +52,8 @@ export function useModalState() {
     setGuideModalOpen,
     globalSearchOpen,
     setGlobalSearchOpen,
+    contactModalOpen,
+    setContactModalOpen,
     pomoBgState,
     setPomoBgState
   };
