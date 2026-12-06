@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Heart, MessageCircle, Share2 } from 'lucide-react';
+import { BookOpen, Check, Heart, MessageCircle, Share2 } from 'lucide-react';
 import { APP_VERSION, STRINGS } from '../constants/config';
 import { shareOrCopyApp } from '../utils/shareApp';
 import { isStandalonePWA } from '../services/pwaService';
@@ -88,11 +88,14 @@ export const AppFooter: React.FC<AppFooterProps> = ({
     }
   };
 
+  const secondaryBtnClass =
+    'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-indigo-200/80 dark:border-indigo-800/60 bg-[var(--card)] text-[var(--ink)] hover:border-indigo-400 dark:hover:border-indigo-500 transition-all shadow-2xs cursor-pointer active:scale-95';
+
   return (
     <footer className="mt-1.5 mb-4 no-print select-none rounded-2xl overflow-hidden border border-[var(--line)] shadow-2xs">
       {/* Top theme-aware action band (#57) */}
-      <div className="bg-indigo-50/90 dark:bg-indigo-950/35 px-4 sm:px-6 py-4 text-center">
-        <div className="flex flex-wrap items-center justify-center gap-2.5">
+      <div className="bg-indigo-50/90 dark:bg-indigo-950/35 px-4 sm:px-5 py-3 text-center">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
             onClick={handleLike}
@@ -107,76 +110,65 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                   ? 'أعجبني التطبيق'
                   : 'Like this app'
             }
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-xs ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all shadow-xs ${
               liked
                 ? 'bg-rose-600 text-white cursor-default'
                 : 'bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer active:scale-95'
             }`}
           >
-            <Heart className={`w-4 h-4 shrink-0 ${liked ? 'fill-current' : ''}`} />
+            <Heart className={`w-3.5 h-3.5 shrink-0 ${liked ? 'fill-current' : ''}`} />
             <span>
               {lang === 'ar'
                 ? liked
-                  ? 'شكراً لإعجابك!'
-                  : 'أعجبني التطبيق'
+                  ? 'شكراً!'
+                  : 'أعجبني'
                 : liked
                   ? 'Thanks!'
-                  : 'I like this app'}
+                  : 'Like'}
             </span>
             {likeCount !== null && (
-              <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-white/20 text-white">
+              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 text-white">
                 {formatLikeCount(likeCount, lang)}
               </span>
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={onOpenContact}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-200/80 dark:border-indigo-800/60 bg-[var(--card)] text-[var(--ink)] hover:border-indigo-400 dark:hover:border-indigo-500 transition-all shadow-2xs cursor-pointer active:scale-95"
-          >
-            <MessageCircle className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+          <button type="button" onClick={onOpenContact} className={secondaryBtnClass}>
+            <MessageCircle className="w-3.5 h-3.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
             <span>{lang === 'ar' ? 'اقتراح أو رسالة' : 'Feedback'}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleShare}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-200/80 dark:border-indigo-800/60 bg-[var(--card)] text-[var(--ink)] hover:border-indigo-400 dark:hover:border-indigo-500 transition-all shadow-2xs cursor-pointer active:scale-95"
-          >
+          <button type="button" onClick={handleShare} className={secondaryBtnClass}>
             {feedback ? (
-              <Check className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <Check className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
             ) : (
-              <Share2 className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+              <Share2 className="w-3.5 h-3.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
             )}
             <span>
               {feedback === 'copied'
                 ? lang === 'ar'
-                  ? 'تم نسخ الرابط ✓'
-                  : 'Link copied ✓'
+                  ? 'تم النسخ ✓'
+                  : 'Copied ✓'
                 : feedback === 'shared'
                   ? lang === 'ar'
                     ? 'تمت المشاركة ✓'
                     : 'Shared ✓'
                   : lang === 'ar'
-                    ? 'شارك مع صديق'
-                    : 'Share with a friend'}
+                    ? 'شارك'
+                    : 'Share'}
             </span>
+          </button>
+
+          <button type="button" onClick={onOpenGuide} className={secondaryBtnClass}>
+            <BookOpen className="w-3.5 h-3.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
+            <span>{lang === 'ar' ? 'دليل تسجيل الوقت' : 'Time Log Guide'}</span>
           </button>
         </div>
       </div>
 
       {/* Bottom minimalist strip */}
-      <div className="bg-[var(--card)] border-t border-[var(--line)] px-4 py-3.5 text-center flex flex-col items-center justify-center gap-2 text-[11px] text-[var(--ink-soft)]">
+      <div className="bg-[var(--card)] border-t border-[var(--line)] px-4 py-3 text-center flex flex-col items-center justify-center gap-1.5 text-[11px] text-[var(--ink-soft)]">
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium">
-          <button
-            type="button"
-            onClick={onOpenGuide}
-            className="hover:text-[var(--ink)] underline-offset-2 hover:underline cursor-pointer"
-          >
-            {lang === 'ar' ? 'دليل تسجيل الوقت' : 'Time Log Guide'}
-          </button>
-          <span aria-hidden="true" className="text-[var(--line)]">·</span>
           <a
             href="/privacy/"
             target="_blank"
