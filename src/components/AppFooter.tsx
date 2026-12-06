@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { BookOpen, Check, Heart, MessageCircle, Share2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { BookOpen, Check, Copy, Heart, MessageCircle, Share2, Smartphone } from 'lucide-react';
 import { APP_VERSION, STRINGS } from '../constants/config';
-import { shareOrCopyApp } from '../utils/shareApp';
+import { buildWhatsAppShareUrl, copyShareMessage } from '../utils/shareApp';
 import { isStandalonePWA } from '../services/pwaService';
 import {
   fetchAppLikesCount,
@@ -18,14 +18,16 @@ interface AppFooterProps {
   onOpenPwaModal: () => void;
 }
 
-/** Page footer: quick-action pills, public like counter, tagline, privacy/share links, and version. */
+/** Page footer: 6 compact action buttons, Share WhatsApp/Copy popover, and 2-row legal/meta strip. */
 export const AppFooter: React.FC<AppFooterProps> = ({
   lang,
   onOpenGuide,
   onOpenContact,
   onOpenPwaModal
 }) => {
-  const [feedback, setFeedback] = useState<'shared' | 'copied' | null>(null);
+  const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const shareMenuRef = useRef<HTMLDivElement>(null);
   const [isStandalone, setIsStandalone] = useState<boolean>(() => isStandalonePWA());
   const [likeCount, setLikeCount] = useState<number | null>(null);
   const [liked, setLiked] = useState<boolean>(() => hasLikedAppLocally());
@@ -58,11 +60,34 @@ export const AppFooter: React.FC<AppFooterProps> = ({
     };
   }, []);
 
-  const handleShare = async () => {
-    const res = await shareOrCopyApp(lang);
-    if (res === 'shared' || res === 'copied') {
-      setFeedback(res);
-      setTimeout(() => setFeedback(null), 2500);
+  useEffect(() => {
+    if (!shareMenuOpen) return;
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (shareMenuRef.current && !shareMenuRef.current.contains(e.target as Node)) {
+        setShareMenuOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShareMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside);
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [shareMenuOpen]);
+
+  const handleCopyShare = async () => {
+    const ok = await copyShareMessage(lang);
+    setShareMenuOpen(false);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
     }
   };
 
@@ -89,13 +114,13 @@ export const AppFooter: React.FC<AppFooterProps> = ({
   };
 
   const secondaryBtnClass =
-    'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-indigo-200/80 dark:border-indigo-800/60 bg-[var(--card)] text-[var(--ink)] hover:border-indigo-400 dark:hover:border-indigo-500 transition-all shadow-2xs cursor-pointer active:scale-95';
+    'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-indigo-200/80 dark:border-indigo-800/60 bg-[var(--card)] text-[var(--ink)] hover:border-indigo-400 dark:hover:border-indigo-500 transition-all shadow-2xs cursor-pointer active:scale-95';
 
   return (
-    <footer className="mt-1.5 mb-4 no-print select-none rounded-2xl overflow-hidden border border-[var(--line)] shadow-2xs">
+    <footer className="mt-1.5 mb-4 no-print select-none rounded-2xl border border-[var(--line)] shadow-2xs">
       {/* Top theme-aware action band (#57) */}
-      <div className="bg-indigo-50/90 dark:bg-indigo-950/35 px-4 sm:px-5 py-3 text-center">
-        <div className="flex flex-wrap items-center justify-center gap-2">
+      <div className="bg-indigo-50/90 dark:bg-indigo-950/35 px-3 sm:px-5 py-3 text-center rounded-t-2xl">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={handleLike}
@@ -110,7 +135,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                   ? 'أعجبني التطبيق'
                   : 'Like this app'
             }
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all shadow-xs ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all shadow-xs ${
               liked
                 ? 'bg-rose-600 text-white cursor-default'
                 : 'bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer active:scale-95'
@@ -138,37 +163,86 @@ export const AppFooter: React.FC<AppFooterProps> = ({
             <span>{lang === 'ar' ? 'اقتراح أو رسالة' : 'Feedback'}</span>
           </button>
 
-          <button type="button" onClick={handleShare} className={secondaryBtnClass}>
-            {feedback ? (
-              <Check className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-            ) : (
-              <Share2 className="w-3.5 h-3.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
-            )}
-            <span>
-              {feedback === 'copied'
-                ? lang === 'ar'
-                  ? 'تم النسخ ✓'
-                  : 'Copied ✓'
-                : feedback === 'shared'
+          {/* Share popover trigger (WhatsApp or Copy) */}
+          <div ref={shareMenuRef} className="relative inline-flex">
+            <button
+              type="button"
+              onClick={() => setShareMenuOpen((prev) => !prev)}
+              aria-expanded={shareMenuOpen}
+              aria-haspopup="menu"
+              className={secondaryBtnClass}
+            >
+              {copied ? (
+                <Check className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <Share2 className="w-3.5 h-3.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
+              )}
+              <span>
+                {copied
                   ? lang === 'ar'
-                    ? 'تمت المشاركة ✓'
-                    : 'Shared ✓'
+                    ? 'تم النسخ ✓'
+                    : 'Copied ✓'
                   : lang === 'ar'
                     ? 'شارك'
                     : 'Share'}
-            </span>
-          </button>
+              </span>
+            </button>
+
+            {shareMenuOpen && (
+              <div
+                role="menu"
+                className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-40 min-w-[176px] rounded-xl border border-[var(--line)] bg-[var(--card)] shadow-lg p-1.5 flex flex-col gap-1 text-start animate-in fade-in zoom-in-95 duration-150"
+              >
+                <a
+                  href={buildWhatsAppShareUrl(lang)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  role="menuitem"
+                  onClick={() => setShareMenuOpen(false)}
+                  className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--ink)] hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>{lang === 'ar' ? 'مشاركة في واتساب' : 'Share on WhatsApp'}</span>
+                </a>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleCopyShare}
+                  className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--ink)] hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Copy className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                  <span>{lang === 'ar' ? 'نسخ الرسالة والرابط' : 'Copy link & message'}</span>
+                </button>
+              </div>
+            )}
+          </div>
 
           <button type="button" onClick={onOpenGuide} className={secondaryBtnClass}>
             <BookOpen className="w-3.5 h-3.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
             <span>{lang === 'ar' ? 'دليل تسجيل الوقت' : 'Time Log Guide'}</span>
           </button>
+
+          <KofiButton username="zerocold" lang={lang} variant="compact" />
+
+          {/* Placed last so hiding it when running as an installed PWA doesn't shift sibling buttons */}
+          {!isStandalone && (
+            <button type="button" onClick={onOpenPwaModal} className={secondaryBtnClass}>
+              <Smartphone className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <span>{lang === 'ar' ? 'تثبيت التطبيق' : 'Install App'}</span>
+            </button>
+          )}
         </div>
       </div>
 
       {/* Bottom minimalist strip */}
-      <div className="bg-[var(--card)] border-t border-[var(--line)] px-4 py-3 text-center flex flex-col items-center justify-center gap-1.5 text-[11px] text-[var(--ink-soft)]">
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium">
+      <div className="bg-[var(--card)] border-t border-[var(--line)] px-4 py-3 text-center flex flex-col items-center justify-center gap-1.5 text-[11px] text-[var(--ink-soft)] rounded-b-2xl">
+        <p className="text-[11px] text-[var(--ink-faint)] leading-relaxed">{STRINGS[lang].footer}</p>
+
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-[var(--ink-soft)] pt-0.5">
+          <span>© 2026 zerocold</span>
+          <span aria-hidden="true" className="text-[var(--line)]">·</span>
+          <span>{lang === 'ar' ? 'مفتوح المصدر (MIT)' : 'Open source (MIT)'}</span>
+          <span aria-hidden="true" className="text-[var(--line)]">·</span>
           <a
             href="/privacy/"
             target="_blank"
@@ -177,27 +251,6 @@ export const AppFooter: React.FC<AppFooterProps> = ({
           >
             {lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy'}
           </a>
-          <span aria-hidden="true" className="text-[var(--line)]">·</span>
-          <KofiButton username="zerocold" lang={lang} variant="link" />
-          {/* Placed last with its separator so hiding it in standalone PWA mode leaves no trailing dot */}
-          {!isStandalone && (
-            <>
-              <span aria-hidden="true" className="text-[var(--line)]">·</span>
-              <button
-                type="button"
-                onClick={onOpenPwaModal}
-                className="hover:text-[var(--ink)] underline-offset-2 hover:underline cursor-pointer"
-              >
-                {lang === 'ar' ? 'تثبيت التطبيق' : 'Install App'}
-              </button>
-            </>
-          )}
-        </div>
-
-        <p className="text-[11px] text-[var(--ink-faint)] leading-relaxed">{STRINGS[lang].footer}</p>
-
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-[var(--ink-soft)] pt-0.5">
-          <span>© 2026 zerocold · {lang === 'ar' ? 'مفتوح المصدر (MIT)' : 'Open source (MIT)'}</span>
           <span className="bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-400 font-mono px-2 py-0.5 rounded-md text-[10px] font-semibold shadow-2xs">
             {APP_VERSION}
           </span>

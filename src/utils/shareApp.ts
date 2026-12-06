@@ -34,6 +34,11 @@ export function buildWhatsAppShareUrl(lang: 'ar' | 'en'): string {
   return `https://wa.me/?text=${encodeURIComponent(fullMessage)}`;
 }
 
+export async function copyShareMessage(lang: 'ar' | 'en'): Promise<boolean> {
+  const { fullMessage } = buildSharePayload(lang);
+  return copyTextFallback(fullMessage);
+}
+
 async function copyTextFallback(text: string): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
     try {

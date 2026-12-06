@@ -4,7 +4,7 @@ interface KofiButtonProps {
   username?: string;
   className?: string;
   lang?: 'ar' | 'en';
-  variant?: 'default' | 'pill' | 'link';
+  variant?: 'default' | 'pill' | 'compact' | 'link';
 }
 
 export default function KofiButton({
@@ -13,6 +13,20 @@ export default function KofiButton({
   lang = 'en',
   variant = 'default'
 }: KofiButtonProps) {
+  if (variant === 'compact') {
+    return (
+      <a
+        href={`https://ko-fi.com/${username}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-[#ff5e5b]/35 bg-[var(--card)] text-[#ff5e5b] hover:bg-[#ff5e5b] hover:text-white transition-all shadow-2xs cursor-pointer active:scale-95 ${className}`}
+      >
+        <span aria-hidden="true">☕</span>
+        <span>{lang === 'ar' ? 'ادعمني بقهوة' : 'Buy me a coffee'}</span>
+      </a>
+    );
+  }
+
   if (variant === 'link') {
     return (
       <a
