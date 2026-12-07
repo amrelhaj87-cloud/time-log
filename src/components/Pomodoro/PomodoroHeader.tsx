@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   Bell,
   BellOff,
@@ -29,6 +29,7 @@ interface PomodoroHeaderProps {
   onToggleNotify: () => void;
   ambientSound: AmbientSoundType;
   showAmbientMenu: boolean;
+  isPreviewingSound: boolean;
   onToggleAmbientMenu: () => void;
   onSelectSound: (sound: AmbientSoundType) => void;
   onCloseAmbientMenu: () => void;
@@ -53,6 +54,7 @@ export const PomodoroHeader: React.FC<PomodoroHeaderProps> = ({
   onToggleNotify,
   ambientSound,
   showAmbientMenu,
+  isPreviewingSound,
   onToggleAmbientMenu,
   onSelectSound,
   onCloseAmbientMenu,
@@ -70,6 +72,22 @@ export const PomodoroHeader: React.FC<PomodoroHeaderProps> = ({
 }) => {
   const t = STRINGS[lang];
   const currentSoundMeta = AMBIENT_SOUND_OPTIONS.find((o) => o.id === ambientSound);
+  const ambientMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showAmbientMenu) return;
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (ambientMenuRef.current && !ambientMenuRef.current.contains(e.target as Node)) {
+        onCloseAmbientMenu();
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+    };
+  }, [showAmbientMenu, onCloseAmbientMenu]);
 
   return (
     <header className="w-full flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[var(--line)]">
@@ -123,7 +141,7 @@ export const PomodoroHeader: React.FC<PomodoroHeaderProps> = ({
         </button>
 
         {/* Ambient Sound Trigger */}
-        <div className="relative">
+        <div ref={ambientMenuRef} className="relative">
           <button
             type="button"
             onClick={onToggleAmbientMenu}
@@ -154,14 +172,21 @@ export const PomodoroHeader: React.FC<PomodoroHeaderProps> = ({
                   <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
                   {t.pomoAmbientMusic}
                 </span>
-                <button
-                  type="button"
-                  onClick={onToggleMute}
-                  className="p-1 text-[var(--ink-soft)] hover:text-[var(--ink)] rounded-lg hover:bg-[var(--bg)] transition-all cursor-pointer"
-                  title={isMuted ? 'Unmute' : 'Mute'}
-                >
-                  {isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-500" /> : <Volume2 className="w-3.5 h-3.5" />}
-                </button>
+                <div className="flex items-center gap-1">
+                  {!isRunning && isPreviewingSound && (
+                    <span className="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 px-1.5 py-0.5 rounded-md text-[10px] font-semibold">
+                      {lang === 'ar' ? 'معاينة 5ث' : '5s preview'}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onToggleMute}
+                    className="p-1 text-[var(--ink-soft)] hover:text-[var(--ink)] rounded-lg hover:bg-[var(--bg)] transition-all cursor-pointer"
+                    title={isMuted ? 'Unmute' : 'Mute'}
+                  >
+                    {isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-500" /> : <Volume2 className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
               </div>
 
               {/* Short per-tab list: always fits, never scrolls */}
@@ -172,10 +197,7 @@ export const PomodoroHeader: React.FC<PomodoroHeaderProps> = ({
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => {
-                        onSelectSound(opt.id);
-                        onCloseAmbientMenu();
-                      }}
+                      onClick={() => onSelectSound(opt.id)}
                       className={`w-full px-2 py-1.5 rounded-lg text-[11px] font-medium text-start flex items-center justify-between transition-all cursor-pointer ${
                         isSelected
                           ? 'bg-indigo-600 text-white font-bold'

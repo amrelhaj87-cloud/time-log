@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Play, Pause, RotateCcw, SkipForward, Square, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { STRINGS } from '../constants/config';
@@ -34,6 +34,8 @@ import { PomodoroHeader } from './Pomodoro/PomodoroHeader';
 import { PomodoroCompletionModal } from './Pomodoro/PomodoroCompletionModal';
 
 export type { PomodoroMode };
+
+const AMBIENT_PREVIEW_MS = 5000;
 
 /** A task (inbox idea / golden goal / priority) this Pomodoro is working on (#48). */
 export interface PomodoroLinkedTask {
@@ -108,6 +110,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
   const [volume, setVolume] = useState<number>(() => Math.round(ambientAudio.getVolume() * 100));
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [showAmbientMenu, setShowAmbientMenu] = useState<boolean>(false);
+  const [isPreviewingSound, setIsPreviewingSound] = useState<boolean>(false);
 
   // Fullscreen, Completion & Custom Duration State
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
@@ -126,6 +129,53 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
   const endTimeRef = useRef<number | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sessionStartTimeRef = useRef<Date | null>(null);
+  const previewTimeoutRef = useRef<number | null>(null);
+
+  const clearPreviewTimer = useCallback(() => {
+    if (previewTimeoutRef.current !== null) {
+      window.clearTimeout(previewTimeoutRef.current);
+      previewTimeoutRef.current = null;
+    }
+    setIsPreviewingSound(false);
+  }, []);
+
+  const stopPreviewAudio = useCallback(() => {
+    clearPreviewTimer();
+    ambientAudio.stop();
+  }, [clearPreviewTimer]);
+
+  const startSoundPreview = useCallback(
+    (soundType: AmbientSoundType, overrideUnmuted = false) => {
+      clearPreviewTimer();
+      if (soundType === 'none' || (isMuted && !overrideUnmuted)) {
+        ambientAudio.stop();
+        return;
+      }
+      ambientAudio.playSound(soundType);
+      setIsPreviewingSound(true);
+      previewTimeoutRef.current = window.setTimeout(() => {
+        previewTimeoutRef.current = null;
+        setIsPreviewingSound(false);
+        ambientAudio.stop();
+      }, AMBIENT_PREVIEW_MS);
+    },
+    [clearPreviewTimer, isMuted]
+  );
+
+  const closeAmbientMenu = useCallback(() => {
+    setShowAmbientMenu(false);
+    if (!isRunning) {
+      stopPreviewAudio();
+    }
+  }, [isRunning, stopPreviewAudio]);
+
+  const toggleAmbientMenu = useCallback(() => {
+    if (showAmbientMenu) {
+      closeAmbientMenu();
+    } else {
+      setShowAmbientMenu(true);
+    }
+  }, [showAmbientMenu, closeAmbientMenu]);
 
   const handleToggleNotify = () => {
     const next = !notifyEnabled;
@@ -139,17 +189,30 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
     else setBreakSound(soundType);
     saveSoundChoice(mode, soundType);
     if (soundType === 'none') {
-      ambientAudio.stop();
+      stopPreviewAudio();
+    } else if (isRunning) {
+      clearPreviewTimer();
+      if (!isMuted) {
+        ambientAudio.playSound(soundType);
+      }
     } else {
-      ambientAudio.playSound(soundType);
+      startSoundPreview(soundType);
     }
   };
 
   const handleVolumeChange = (newVol: number) => {
     setVolume(newVol);
     ambientAudio.setVolume(newVol / 100);
-    if (newVol > 0 && isMuted) {
+    const unmutedNow = newVol > 0 && isMuted;
+    if (unmutedNow) {
       setIsMuted(false);
+    }
+    if (!isRunning && ambientSound !== 'none') {
+      if (newVol > 0) {
+        startSoundPreview(ambientSound, true);
+      } else {
+        stopPreviewAudio();
+      }
     }
   };
 
@@ -158,11 +221,19 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
       setIsMuted(false);
       ambientAudio.setVolume(volume / 100);
       if (ambientSound !== 'none') {
-        ambientAudio.playSound(ambientSound);
+        if (isRunning) {
+          clearPreviewTimer();
+          ambientAudio.playSound(ambientSound);
+        } else {
+          startSoundPreview(ambientSound, true);
+        }
       }
     } else {
       setIsMuted(true);
       ambientAudio.setVolume(0);
+      if (!isRunning) {
+        stopPreviewAudio();
+      }
     }
   };
 
@@ -170,7 +241,8 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
     setMode(newMode);
     setIsRunning(false);
     setIsEditingCustomMin(false);
-    ambientAudio.stop();
+    setShowAmbientMenu(false);
+    stopPreviewAudio();
     endTimeRef.current = null;
     sessionStartTimeRef.current = null;
     setPendingSplits([]);
@@ -199,9 +271,11 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
     soundManager.playClick();
     if (isRunning) {
       setIsRunning(false);
-      ambientAudio.stop();
+      stopPreviewAudio();
       endTimeRef.current = null;
     } else {
+      clearPreviewTimer();
+      setShowAmbientMenu(false);
       endTimeRef.current = Date.now() + timeLeft * 1000;
       if (!sessionStartTimeRef.current && mode === 'focus') {
         sessionStartTimeRef.current = new Date();
@@ -210,7 +284,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
       if (notifyEnabled) {
         ensureNotificationPermission();
       }
-      if (ambientSound !== 'none') {
+      if (ambientSound !== 'none' && !isMuted) {
         const softenedVol = softenResumeVolume(ambientAudio.getVolume());
         ambientAudio.setVolume(softenedVol);
         setVolume(Math.round(softenedVol * 100));
@@ -223,7 +297,8 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
     if (mode !== 'focus') return;
     soundManager.playClick();
     setIsRunning(false);
-    ambientAudio.stop();
+    setShowAmbientMenu(false);
+    stopPreviewAudio();
     endTimeRef.current = null;
 
     const elapsedSeconds = totalSeconds - timeLeft;
@@ -249,7 +324,8 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
   const handleDiscardSession = () => {
     soundManager.playClick();
     setIsRunning(false);
-    ambientAudio.stop();
+    setShowAmbientMenu(false);
+    stopPreviewAudio();
     endTimeRef.current = null;
     sessionStartTimeRef.current = null;
     setPendingSplits([]);
@@ -395,10 +471,33 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
     }
   };
 
-  // Keyboard Shortcuts (Space for play/pause, Esc for exit)
+  // Keyboard Shortcuts (Space for play/pause, Esc closes ambient menu first, then Pomodoro)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isOpen) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (showAmbientMenu) {
+          closeAmbientMenu();
+          return;
+        }
+        if (isEditingCustomMin) {
+          setIsEditingCustomMin(false);
+          return;
+        }
+        if (showCompletedPrompt) {
+          setShowDiscardConfirm((prev) => !prev);
+          return;
+        }
+        if (!isRunning) {
+          stopPreviewAudio();
+        }
+        onClose();
+        return;
+      }
+
       const target = e.target as HTMLElement;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
         return;
@@ -407,27 +506,18 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
       if (e.code === 'Space') {
         e.preventDefault();
         handleTogglePlayPause();
-      } else if (e.code === 'Escape') {
-        if (showCompletedPrompt) {
-          setShowDiscardConfirm((prev) => !prev);
-        } else {
-          if (!isRunning) {
-            ambientAudio.stop();
-          }
-          onClose();
-        }
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, showCompletedPrompt, showDiscardConfirm, isRunning, ambientSound, onClose]); // eslint-disable-line react-hooks/exhaustive-deps -- handleTogglePlayPause is a plain handler; adding it only re-binds the listener
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [isOpen, showAmbientMenu, isEditingCustomMin, showCompletedPrompt, showDiscardConfirm, isRunning, ambientSound, closeAmbientMenu, stopPreviewAudio, onClose]); // eslint-disable-line react-hooks/exhaustive-deps -- handleTogglePlayPause is a plain handler; adding it only re-binds the listener
 
   useEffect(() => {
     return () => {
-      ambientAudio.stop();
+      stopPreviewAudio();
     };
-  }, []);
+  }, [stopPreviewAudio]);
 
   useEffect(() => {
     if (onTimerStateChange) {
@@ -477,8 +567,9 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
         className={`absolute inset-0 bg-radial ${themeStyles.bgGlow} pointer-events-none transition-all duration-700`}
         onClick={(e) => {
           if (e.target === e.currentTarget && !showCompletedPrompt) {
+            setShowAmbientMenu(false);
             if (!isRunning) {
-              ambientAudio.stop();
+              stopPreviewAudio();
             }
             onClose();
           }
@@ -497,9 +588,10 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
           onToggleNotify={handleToggleNotify}
           ambientSound={ambientSound}
           showAmbientMenu={showAmbientMenu}
-          onToggleAmbientMenu={() => setShowAmbientMenu((prev) => !prev)}
+          isPreviewingSound={isPreviewingSound}
+          onToggleAmbientMenu={toggleAmbientMenu}
           onSelectSound={handleSelectSound}
-          onCloseAmbientMenu={() => setShowAmbientMenu(false)}
+          onCloseAmbientMenu={closeAmbientMenu}
           isMuted={isMuted}
           onToggleMute={toggleMute}
           volume={volume}
@@ -510,8 +602,9 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
           isFullscreen={isFullscreen}
           onToggleFullscreen={toggleFullscreen}
           onExitOrMinimize={() => {
+            setShowAmbientMenu(false);
             if (!isRunning) {
-              ambientAudio.stop();
+              stopPreviewAudio();
             }
             onClose();
           }}
