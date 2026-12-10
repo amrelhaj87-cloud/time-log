@@ -60,7 +60,7 @@ export function usePreferences({
     return localStorage.getItem('showStreakBadge') !== 'false';
   });
   const [showFocusModeButton, setShowFocusModeButton] = useState<boolean>(() => {
-    return localStorage.getItem('showFocusModeButton') === 'true';
+    return localStorage.getItem('showFocusModeButton') !== 'false';
   });
   const [showGoldenGoal, setShowGoldenGoal] = useState<boolean>(() => {
     const saved = localStorage.getItem('showGoldenGoal');

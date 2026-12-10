@@ -138,7 +138,7 @@ export function gatherFullBackup(uid: string | null, appVersion: string): FullBa
     isDetailedView: localStorage.getItem('isDetailedView') === 'true',
     showStreakBadge: localStorage.getItem('showStreakBadge') !== 'false',
     showAgeBadge: localStorage.getItem('showAgeBadge') === 'true',
-    showFocusModeButton: localStorage.getItem('showFocusModeButton') === 'true',
+    showFocusModeButton: localStorage.getItem('showFocusModeButton') !== 'false',
     showGoldenGoal: localStorage.getItem('showGoldenGoal') !== 'false',
     showPriorityMatrix: localStorage.getItem('showPriorityMatrix') !== 'false',
     showTodoInbox: localStorage.getItem('showTodoInbox') !== 'false',
@@ -249,7 +249,7 @@ export function restoreFullBackup(data: FullBackup, callbacks: RestoreCallbacks)
   localStorage.setItem('isDetailedView', String(p.isDetailedView ?? false));
   localStorage.setItem('showStreakBadge', String(p.showStreakBadge ?? true));
   localStorage.setItem('showAgeBadge', String(p.showAgeBadge ?? false));
-  localStorage.setItem('showFocusModeButton', String(p.showFocusModeButton ?? false));
+  localStorage.setItem('showFocusModeButton', String(p.showFocusModeButton ?? true));
   localStorage.setItem('showGoldenGoal', String(p.showGoldenGoal ?? true));
   localStorage.setItem('showPriorityMatrix', String(p.showPriorityMatrix ?? true));
   localStorage.setItem('showTodoInbox', String(p.showTodoInbox ?? true));

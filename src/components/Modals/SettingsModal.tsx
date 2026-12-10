@@ -98,7 +98,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onToggleAgeBadge,
   currentUserEmail,
   onDisconnectGCal,
-  showFocusModeButton = false,
+  showFocusModeButton = true,
   onToggleShowFocusModeButton,
   showGoldenGoal = false,
   onToggleShowGoldenGoal,

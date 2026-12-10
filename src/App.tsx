@@ -90,6 +90,8 @@ import { HoursSectionHeader } from './components/HoursSectionHeader';
 import { ToolsBar } from './components/ToolsBar';
 import { AppFooter } from './components/AppFooter';
 import { ThemeFlankBackdrop } from './components/ThemeFlankBackdrop';
+import { OnboardingBanners } from './components/OnboardingBanners';
+import { shouldShowCloudSyncNudge, shouldShowFirstVisitWelcome } from './utils/onboardingHelpers';
 
 
 export default function App() {
@@ -278,6 +280,46 @@ export default function App() {
   // Daily streak across the loaded week and every cached local week
   const { allDaysHours, allDaysGolden } = collectAllDays(weekData);
   const { streak: dailyStreak, hasToday: streakHasToday } = calculateDailyStreak(allDaysHours, allDaysGolden);
+
+  // Progressive new-user onboarding banners
+  const [welcomeDismissed, setWelcomeDismissed] = useState<boolean>(() => {
+    return localStorage.getItem('timelog_welcome_dismissed') === 'true';
+  });
+  const [cloudNudgeDismissed, setCloudNudgeDismissed] = useState<boolean>(() => {
+    return localStorage.getItem('timelog_cloud_nudge_dismissed') === 'true';
+  });
+
+  const hasAnyPriorHistory =
+    Object.values(weekData.days).some((d) => hasLoggedHours(d)) ||
+    Object.values(allDaysHours).some((hrs) =>
+      Object.values(hrs || {}).some((e) => e && e.text && e.text.trim() !== '')
+    );
+
+  useEffect(() => {
+    if (!isDataLoaded || welcomeDismissed) return;
+    if (activeLoggedCount > 0 || hasAnyPriorHistory) {
+      setWelcomeDismissed(true);
+      localStorage.setItem('timelog_welcome_dismissed', 'true');
+    }
+  }, [isDataLoaded, welcomeDismissed, activeLoggedCount, hasAnyPriorHistory]);
+
+  const showFirstVisitWelcome =
+    isDataLoaded &&
+    shouldShowFirstVisitWelcome({
+      isToday,
+      isSignedIn: !!currentUser,
+      activeLoggedCount,
+      hasAnyPriorHistory,
+      dismissed: welcomeDismissed
+    });
+
+  const showGuestCloudNudge =
+    isDataLoaded &&
+    shouldShowCloudSyncNudge({
+      isSignedIn: !!currentUser,
+      activeLoggedCount,
+      dismissed: cloudNudgeDismissed
+    });
 
   // Auth State Listener (runs once on mount; uses refs for active date/weekStart to avoid infinite re-subscribe loop)
   const currentDateRef = useRef<Date>(currentDate);
@@ -1077,6 +1119,25 @@ export default function App() {
         />
       )}
 
+      {/* Progressive Onboarding Banners (guest welcome & 3-hour cloud backup nudge) */}
+      <OnboardingBanners
+        showWelcome={showFirstVisitWelcome}
+        showCloudNudge={showGuestCloudNudge}
+        loggedCount={activeLoggedCount}
+        lang={lang}
+        onStartLogging={() => focusCurrentHourInput()}
+        onOpenGuide={() => setGuideModalOpen(true)}
+        onDismissWelcome={() => {
+          setWelcomeDismissed(true);
+          localStorage.setItem('timelog_welcome_dismissed', 'true');
+        }}
+        onOpenAuth={() => setAuthModalOpen(true)}
+        onDismissCloudNudge={() => {
+          setCloudNudgeDismissed(true);
+          localStorage.setItem('timelog_cloud_nudge_dismissed', 'true');
+        }}
+      />
+
       {/* Main Sections Grid */}
       <div className="flex flex-col gap-3.5">
         {/* Hours Logging Card */}
@@ -1336,7 +1397,7 @@ export default function App() {
               setIsDetailedView(prefs.isDetailedView ?? false);
               setShowStreakBadge(prefs.showStreakBadge ?? true);
               setShowAgeBadge(prefs.showAgeBadge ?? false);
-              setShowFocusModeButton(prefs.showFocusModeButton ?? false);
+              setShowFocusModeButton(prefs.showFocusModeButton ?? true);
               setShowGoldenGoal(prefs.showGoldenGoal ?? true);
               setShowPriorityMatrix(prefs.showPriorityMatrix ?? true);
               setShowTodoInbox(prefs.showTodoInbox ?? true);

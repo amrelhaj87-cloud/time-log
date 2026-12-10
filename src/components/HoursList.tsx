@@ -3,6 +3,7 @@ import { HourEntry, TagCode, SleepSettings } from '../types';
 import { HOUR_LABELS, HOUR_PERIODS, SLEEP_ALLOWED_KEYS, STRINGS, HOURS_LIST, TAGS_CONFIG } from '../constants/config';
 import { getCurrentHourKey } from '../utils/dateUtils';
 import { buildHourFrequencyCatalog, matchHourSuggestions } from '../utils/searchUtils';
+import { resolveTargetHourAndPeriod } from '../utils/onboardingHelpers';
 import { TagPicker } from './TagPicker';
 import { ChevronDown, ChevronUp, ArrowDown, Moon, Sparkles, X, Check, Calendar } from 'lucide-react';
 
@@ -50,22 +51,22 @@ export const HoursList: React.FC<HoursListProps> = ({
     [uid, focusedHourKey]
   );
 
-  // Helper to determine the period ID of the current hour
-  const getCurrentPeriodId = (): string => {
-    const currentHour = getCurrentHourKey();
-    for (const p of HOUR_PERIODS) {
-      if (p.keys.includes(currentHour)) {
-        return p.id;
-      }
-    }
-    return 'morning';
-  };
+  const showSleepBlock = sleepSettings.enabled && sleepHourKeys.length > 0 && !isSleepExceptionToday;
+  const visibleHoursList = HOURS_LIST.filter(
+    (k) => !sleepHourKeys.includes(k) || (showSleepBlock && isSleepExceptionToday)
+  );
+  const focusTargetConfigRef = useRef({ showSleepBlock, sleepHourKeys, visibleHoursList });
+  focusTargetConfigRef.current = { showSleepBlock, sleepHourKeys, visibleHoursList };
 
-  // State for which periods are collapsed (all collapsed by default in all cases)
+  // State for which periods are collapsed: open the active period on today (with sleep-window fallback)
   const [collapsedPeriods, setCollapsedPeriods] = useState<Record<string, boolean>>(() => {
-    // Only if today and already has golden goal on startup, open only current period
-    if (isToday && hasGoldenGoal) {
-      const activePeriodId = getCurrentPeriodId();
+    if (isToday) {
+      const { periodId: activePeriodId } = resolveTargetHourAndPeriod(
+        getCurrentHourKey(),
+        visibleHoursList,
+        sleepHourKeys,
+        showSleepBlock
+      );
       return {
         morning: activePeriodId !== 'morning',
         noon: activePeriodId !== 'noon',
@@ -73,7 +74,6 @@ export const HoursList: React.FC<HoursListProps> = ({
         night: activePeriodId !== 'night'
       };
     }
-    // In all other cases (e.g. no golden goal or another day), all periods are collapsed
     return {
       morning: true,
       noon: true,
@@ -88,7 +88,13 @@ export const HoursList: React.FC<HoursListProps> = ({
   // If focus mode activated, uncollapse ONLY the active period, collapse all others
   useEffect(() => {
     if (isFocusMode && isToday) {
-      const activePeriodId = getCurrentPeriodId();
+      const { showSleepBlock: sb, sleepHourKeys: shk, visibleHoursList: vhl } = focusTargetConfigRef.current;
+      const { periodId: activePeriodId } = resolveTargetHourAndPeriod(
+        getCurrentHourKey(),
+        vhl,
+        shk,
+        sb
+      );
       setCollapsedPeriods({
         morning: activePeriodId !== 'morning',
         noon: activePeriodId !== 'noon',
@@ -102,52 +108,45 @@ export const HoursList: React.FC<HoursListProps> = ({
     if (initialCollapseDoneRef.current) return;
     if (isToday) {
       initialCollapseDoneRef.current = true;
-      if (hasGoldenGoal) {
-        const activePeriodId = getCurrentPeriodId();
-        setCollapsedPeriods({
-          morning: activePeriodId !== 'morning',
-          noon: activePeriodId !== 'noon',
-          evening: activePeriodId !== 'evening',
-          night: activePeriodId !== 'night'
-        });
-      } else {
-        setCollapsedPeriods({
-          morning: true,
-          noon: true,
-          evening: true,
-          night: true
-        });
-      }
+      const { showSleepBlock: sb, sleepHourKeys: shk, visibleHoursList: vhl } = focusTargetConfigRef.current;
+      const { periodId: activePeriodId } = resolveTargetHourAndPeriod(
+        getCurrentHourKey(),
+        vhl,
+        shk,
+        sb
+      );
+      setCollapsedPeriods({
+        morning: activePeriodId !== 'morning',
+        noon: activePeriodId !== 'noon',
+        evening: activePeriodId !== 'evening',
+        night: activePeriodId !== 'night'
+      });
     }
   }, [isToday, hasGoldenGoal]);
 
-  // Listen for custom trigger to expand current period (keeping others collapsed) and focus current hour
+  // Listen for custom trigger to expand current period (with sleep fallback) and focus target hour
   useEffect(() => {
     const handleExpandAndFocus = (e: Event) => {
       const customEvt = e as CustomEvent<{ hourKey?: string }>;
-      const targetKey = customEvt.detail?.hourKey || getCurrentHourKey();
+      const rawKey = customEvt.detail?.hourKey || getCurrentHourKey();
+      const { showSleepBlock: sb, sleepHourKeys: shk, visibleHoursList: vhl } = focusTargetConfigRef.current;
+      const { hourKey: resolvedKey, periodId: targetPeriodId } = resolveTargetHourAndPeriod(
+        rawKey,
+        vhl,
+        shk,
+        sb
+      );
 
-      // Find period of targetKey, uncollapse ONLY this period, and ensure other periods are collapsed
-      let targetPeriodId = '';
-      for (const p of HOUR_PERIODS) {
-        if (p.keys.includes(targetKey)) {
-          targetPeriodId = p.id;
-          break;
-        }
-      }
-
-      if (targetPeriodId) {
-        setCollapsedPeriods({
-          morning: targetPeriodId !== 'morning',
-          noon: targetPeriodId !== 'noon',
-          evening: targetPeriodId !== 'evening',
-          night: targetPeriodId !== 'night'
-        });
-      }
+      setCollapsedPeriods({
+        morning: targetPeriodId !== 'morning',
+        noon: targetPeriodId !== 'noon',
+        evening: targetPeriodId !== 'evening',
+        night: targetPeriodId !== 'night'
+      });
 
       // Focus input
       setTimeout(() => {
-        const inputEl = document.getElementById(`hour-input-${targetKey}`);
+        const inputEl = document.getElementById(`hour-input-${resolvedKey}`);
         if (inputEl) {
           inputEl.focus();
           inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -166,8 +165,6 @@ export const HoursList: React.FC<HoursListProps> = ({
     }));
   };
 
-  const showSleepBlock = sleepSettings.enabled && sleepHourKeys.length > 0 && !isSleepExceptionToday;
-
   // Sleep block time labels
   const startKey = sleepHourKeys[0] || '11pm';
   const endKey = sleepHourKeys[sleepHourKeys.length - 1] || '7am';
@@ -182,10 +179,6 @@ export const HoursList: React.FC<HoursListProps> = ({
       onChangeHour(key, lang === 'ar' ? 'نوم' : 'Sleep', 'SC');
     });
   };
-
-  const visibleHoursList = HOURS_LIST.filter(
-    (k) => !sleepHourKeys.includes(k) || (showSleepBlock && isSleepExceptionToday)
-  );
 
   const navigateToHourKey = (targetKey: string) => {
     const existingInput = document.getElementById(`hour-input-${targetKey}`) as HTMLInputElement | null;
@@ -487,7 +480,15 @@ export const HoursList: React.FC<HoursListProps> = ({
                               }
                             }
                           }}
-                          placeholder={!calEvent ? t.hourPlaceholder : ''}
+                          placeholder={
+                            !calEvent
+                              ? isCurrentHour || focusedHourKey === key
+                                ? lang === 'ar'
+                                  ? 'سجّل نشاطك هنا... (اضغط Enter للتصنيف)'
+                                  : 'Log your activity... (Press Enter to tag)'
+                                : t.hourPlaceholder
+                              : ''
+                          }
                           className="w-full text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 bg-transparent border-b border-transparent focus:border-indigo-500 outline-hidden py-1 px-1 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-400 relative z-10"
                         />
 
