@@ -405,11 +405,13 @@ export const PomodoroFullscreenHud: React.FC<PomodoroFullscreenHudProps> = ({
   }
 
   // Minimal Center Fullscreen HUD
+  const [minsStr, secsStr = '00'] = timeFormatted.split(':');
+
   return (
     <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-4 sm:p-6">
       {/* Top Bar (auto-hides after 3s of stillness while running) */}
       <div
-        className={`flex items-center justify-between gap-2 transition-opacity duration-300 ${controlFadeClass}`}
+        className={`relative z-10 flex items-center justify-between gap-2 transition-opacity duration-300 ${controlFadeClass}`}
       >
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/60 border border-white/15 backdrop-blur-xl text-white text-xs font-bold shadow-lg">
           <span>🍅</span>
@@ -498,10 +500,15 @@ export const PomodoroFullscreenHud: React.FC<PomodoroFullscreenHudProps> = ({
         </div>
       </div>
 
-      {/* Minimal Translucent Center Stage */}
-      <div className="flex flex-col items-center justify-center text-center my-auto px-4 select-none">
-        <div className="text-7xl sm:text-8xl md:text-9xl font-black font-mono tracking-tight text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.7)]">
-          {timeFormatted}
+      {/* Minimal Translucent Center Stage — independent full-bleed center + colon locked at 50% */}
+      <div className="absolute inset-0 flex flex-col items-center justify-center px-4 select-none pointer-events-none">
+        <div
+          dir="ltr"
+          className="inline-grid grid-cols-[1fr_auto_1fr] items-baseline text-7xl sm:text-8xl md:text-9xl font-black font-mono tabular-nums text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.7)]"
+        >
+          <span className="text-right">{minsStr}</span>
+          <span className="px-1.5 sm:px-2 -translate-y-[0.06em]">:</span>
+          <span className="text-left">{secsStr}</span>
         </div>
 
         {taskLabel && (
@@ -522,7 +529,7 @@ export const PomodoroFullscreenHud: React.FC<PomodoroFullscreenHudProps> = ({
 
       {/* Bottom Controls (auto-hide after 3s while running) */}
       <div
-        className={`flex items-center justify-center gap-2 transition-opacity duration-300 ${controlFadeClass}`}
+        className={`relative z-10 flex items-center justify-center gap-2 transition-opacity duration-300 ${controlFadeClass}`}
       >
         <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-slate-950/65 border border-white/15 backdrop-blur-xl shadow-xl">
           <button type="button" onClick={onDiscardSession} className={HUD_ICON_BTN} title={t.pomoReset}>
