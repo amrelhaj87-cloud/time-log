@@ -282,10 +282,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="flex items-center gap-1.5 text-[11px] text-[var(--ink-soft)] font-medium">
             <span>© 2026 zerocold</span>
             <span className="text-[var(--line)]">•</span>
-            <a href="/privacy/" target="_blank" rel="noopener" className="underline hover:text-[var(--ink)]">
-              {lang === 'ar' ? 'الخصوصية' : 'Privacy'}
-            </a>
-            <span className="text-[var(--line)]">•</span>
             <span className="font-mono font-bold text-[10px] text-indigo-600 dark:text-indigo-400">
               {APP_VERSION}
             </span>

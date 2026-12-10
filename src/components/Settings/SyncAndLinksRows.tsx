@@ -110,16 +110,8 @@ export const SyncAndLinksRows: React.FC<SyncAndLinksRowsProps> = ({
           <span aria-hidden="true">🔒</span>
           <span>
             {lang === 'ar'
-              ? 'بياناتك لك وحدك: محفوظة باسم حسابك ولا يقدر أحد غيرك يقرأها. لا إعلانات، لا تتبّع، ولا نبيع شيئاً. '
-              : 'Your data is yours alone: stored under your account and readable by no one else. No ads, no tracking, nothing sold. '}
-            <a
-              href="/privacy/"
-              target="_blank"
-              rel="noopener"
-              className="underline hover:text-[var(--ink)] whitespace-nowrap"
-            >
-              {lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy policy'}
-            </a>
+              ? 'بياناتك لك وحدك: محفوظة باسم حسابك ولا يقدر أحد غيرك يقرأها. لا إعلانات، لا تتبّع، ولا نبيع شيئاً.'
+              : 'Your data is yours alone: stored under your account and readable by no one else. No ads, no tracking, nothing sold.'}
           </span>
         </p>
       </div>
