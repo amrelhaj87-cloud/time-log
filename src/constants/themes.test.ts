@@ -55,7 +55,8 @@ describe('themes & fonts definitions', () => {
     expect(getMonthNames('ar', 'levantine')).toEqual(LEVANTINE_MONTH_NAMES_AR);
     expect(getMonthNames('ar', 'levantine')[5]).toBe('حزيران');
     expect(getMonthNames('en', 'levantine')[0]).toBe('January');
-    expect(TAGS_CONFIG.R.fullTitle.ar).toContain('الراحة والترفيه');
+    expect(TAGS_CONFIG.R.fullTitle.ar).toBe('Recreation (الترفيه والراحة)');
+    expect(TAGS_CONFIG.R.fullTitle.en).toBe('Recreation & Rest');
     expect(TAGS_CONFIG.SC.fullTitle.ar).toContain('الصحة والعناية');
   });
 });

@@ -514,49 +514,73 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Unified Real-time Live Clock (Digital or Analog) */}
         {clockStyle === 'analog' ? (
           <div
-            className="app-clock-pill bg-indigo-50/90 dark:bg-indigo-950/50 border border-indigo-200/90 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 px-2 py-1 rounded-xl shadow-xs flex items-center gap-1.5 select-none shrink-0 ring-1 ring-indigo-500/10"
+            className="app-clock-pill bg-indigo-50/90 dark:bg-indigo-950/50 border border-indigo-200/90 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 p-1 sm:pe-2 rounded-xl shadow-xs flex items-center gap-1.5 select-none shrink-0 ring-1 ring-indigo-500/10"
             title={`${lang === 'ar' ? 'الوقت الحالي المباشر' : 'Current Live Time'}: ${liveTime}`}
             aria-label={liveTime}
           >
-            <svg width="24" height="24" viewBox="0 0 32 32" className="shrink-0" aria-hidden="true">
-              <circle cx="16" cy="16" r="14" fill="var(--card)" fillOpacity="0.65" stroke="currentColor" strokeWidth="1.8" />
-              <line x1="16" y1="3.5" x2="16" y2="5.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              <line x1="16" y1="26.2" x2="16" y2="28.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              <line x1="3.5" y1="16" x2="5.8" y2="16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              <line x1="26.2" y1="16" x2="28.5" y2="16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              <line
-                x1="16"
-                y1="16"
-                x2="16"
-                y2="8.8"
+            <svg viewBox="0 0 48 48" className="w-9 h-9 sm:w-10 sm:h-10 shrink-0" aria-hidden="true">
+              <circle
+                cx="24"
+                cy="24"
+                r="21.5"
+                fill="var(--card)"
+                fillOpacity="0.88"
                 stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                transform={`rotate(${((nowParts.h % 12) + nowParts.m / 60) * 30} 16 16)`}
+                strokeWidth="2"
               />
+              {Array.from({ length: 12 }, (_, i) => {
+                const isQuarter = i % 3 === 0;
+                return (
+                  <line
+                    key={i}
+                    x1="24"
+                    y1={isQuarter ? 5.2 : 5.8}
+                    x2="24"
+                    y2={isQuarter ? 9.5 : 8}
+                    stroke="currentColor"
+                    strokeWidth={isQuarter ? 2 : 1.1}
+                    strokeOpacity={isQuarter ? 0.95 : 0.45}
+                    strokeLinecap="round"
+                    transform={`rotate(${i * 30} 24 24)`}
+                  />
+                );
+              })}
+              {/* Hour hand */}
               <line
-                x1="16"
-                y1="16"
-                x2="16"
-                y2="5.6"
+                x1="24"
+                y1="24"
+                x2="24"
+                y2="12.5"
                 stroke="currentColor"
-                strokeWidth="1.6"
+                strokeWidth="3"
                 strokeLinecap="round"
-                transform={`rotate(${(nowParts.m + nowParts.s / 60) * 6} 16 16)`}
+                transform={`rotate(${((nowParts.h % 12) + nowParts.m / 60) * 30} 24 24)`}
               />
+              {/* Minute hand */}
               <line
-                x1="16"
-                y1="18.2"
-                x2="16"
-                y2="4.6"
+                x1="24"
+                y1="24"
+                x2="24"
+                y2="8"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                transform={`rotate(${(nowParts.m + nowParts.s / 60) * 6} 24 24)`}
+              />
+              {/* Second hand with counterweight */}
+              <line
+                x1="24"
+                y1="28.5"
+                x2="24"
+                y2="6.5"
                 stroke="var(--teal)"
-                strokeWidth="1"
+                strokeWidth="1.2"
                 strokeLinecap="round"
-                transform={`rotate(${nowParts.s * 6} 16 16)`}
+                transform={`rotate(${nowParts.s * 6} 24 24)`}
               />
-              <circle cx="16" cy="16" r="1.6" fill="currentColor" />
+              <circle cx="24" cy="24" r="2.2" fill="currentColor" />
             </svg>
-            <span className="font-mono font-bold text-[10px] tracking-tight opacity-75 hidden sm:inline">
+            <span className="font-mono font-bold text-[10px] tracking-tight opacity-80 hidden sm:inline">
               {liveTime.split(' ')[1] || ''}
             </span>
           </div>

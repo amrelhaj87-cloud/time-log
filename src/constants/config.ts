@@ -70,15 +70,15 @@ export const TAGS_CONFIG: Record<TagCode, TagDefinition> = {
   },
   'R': {
     code: 'R',
-    fullTitle: { ar: 'Rest & Fun (الراحة والترفيه)', en: 'Rest & Fun' },
-    desc: { ar: 'الراحة والاستجمام والترفيه والخروج مع الأصحاب والهوايات لتجديد نشاطك', en: 'Rest, leisure, hobbies, socializing and recharging your energy' },
+    fullTitle: { ar: 'Recreation (الترفيه والراحة)', en: 'Recreation & Rest' },
+    desc: { ar: 'قضاء وقت ممتع مع الأهل والأصحاب، الترفيه، الهوايات، الفنون، والراحة لتجديد نشاطك', en: 'Enjoyable time with friends & family, hobbies, arts, leisure and rest to recharge' },
     color: 'var(--blue)',
     bgTint: 'var(--blue-tint)'
   },
   'S': {
     code: 'S',
     fullTitle: { ar: 'Service (الخدمة والعطاء)', en: 'Service & Giving' },
-    desc: { ar: 'خدمة الآخرين والتطوع والالتزامات العائلية والمجتمعية', en: 'Volunteering, helping others & family obligations' },
+    desc: { ar: 'خدمة الآخرين والتطوع والزمالة والمجتمع والالتزامات العائلية', en: 'Volunteering, fellowship, community service & family obligations' },
     color: 'var(--rose)',
     bgTint: 'var(--rose-tint)'
   },
