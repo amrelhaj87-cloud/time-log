@@ -20,6 +20,8 @@ import {
   soundOptionsFor
 } from '../../utils/ambientAudio';
 import { PomodoroMode } from '../../utils/pomodoroHelpers';
+import { PomodoroSceneId, SavedYouTubeVideo } from '../../utils/pomodoroScenes';
+import { PomodoroSceneMenu } from './PomodoroSceneMenu';
 
 interface PomodoroHeaderProps {
   sessionCount: number;
@@ -43,6 +45,15 @@ interface PomodoroHeaderProps {
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
   onExitOrMinimize: () => void;
+  scene: PomodoroSceneId;
+  showSceneMenu: boolean;
+  onToggleSceneMenu: () => void;
+  onCloseSceneMenu: () => void;
+  onSelectScene: (scene: Exclude<PomodoroSceneId, 'youtube'>) => void;
+  activeYouTubeId: string | null;
+  savedYouTubeVideos: SavedYouTubeVideo[];
+  onApplyYouTube: (videoId: string, label?: string) => void;
+  onRemoveSavedYouTube: (videoId: string) => void;
   lang: 'ar' | 'en';
 }
 
@@ -68,6 +79,15 @@ export const PomodoroHeader: React.FC<PomodoroHeaderProps> = ({
   isFullscreen,
   onToggleFullscreen,
   onExitOrMinimize,
+  scene,
+  showSceneMenu,
+  onToggleSceneMenu,
+  onCloseSceneMenu,
+  onSelectScene,
+  activeYouTubeId,
+  savedYouTubeVideos,
+  onApplyYouTube,
+  onRemoveSavedYouTube,
   lang
 }) => {
   const t = STRINGS[lang];
@@ -232,6 +252,22 @@ export const PomodoroHeader: React.FC<PomodoroHeaderProps> = ({
             </div>
           )}
         </div>
+
+        {/* Focus Scenes & YouTube Menu */}
+        <PomodoroSceneMenu
+          isOpen={showSceneMenu}
+          scene={scene}
+          activeYouTubeId={activeYouTubeId}
+          savedVideos={savedYouTubeVideos}
+          isFullscreen={isFullscreen}
+          onToggleOpen={onToggleSceneMenu}
+          onClose={onCloseSceneMenu}
+          onSelectScene={onSelectScene}
+          onApplyYouTube={onApplyYouTube}
+          onRemoveSavedVideo={onRemoveSavedYouTube}
+          onToggleFullscreen={onToggleFullscreen}
+          lang={lang}
+        />
 
         {/* Optional Fast Theme Switch inside Timer */}
         {onCycleThemeMode && (

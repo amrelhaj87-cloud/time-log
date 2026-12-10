@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { Play, Pause, RotateCcw, SkipForward, Square, X } from 'lucide-react';
+import { EyeOff, Link2, Pause, Play, RotateCcw, SkipForward, Square, Volume2, VolumeX, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { STRINGS } from '../constants/config';
 import { TagCode, ThemeMode } from '../types';
@@ -32,6 +32,19 @@ import { usePomodoroTabTitle, usePomodoroTimerTick } from '../hooks/usePomodoroE
 import { TaskTimeBadge } from './TaskTime';
 import { PomodoroHeader } from './Pomodoro/PomodoroHeader';
 import { PomodoroCompletionModal } from './Pomodoro/PomodoroCompletionModal';
+import { PomodoroSceneBackdrop } from './Pomodoro/PomodoroSceneBackdrop';
+import {
+  PomodoroSceneId,
+  SavedYouTubeVideo,
+  buildYouTubeEmbedUrl,
+  loadActiveYouTubeId,
+  loadSavedScene,
+  loadSavedYouTubeVideos,
+  removeSavedYouTubeVideo,
+  saveActiveYouTubeId,
+  saveScene,
+  saveYouTubeVideo
+} from '../utils/pomodoroScenes';
 
 export type { PomodoroMode };
 
@@ -112,6 +125,13 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
   const [showAmbientMenu, setShowAmbientMenu] = useState<boolean>(false);
   const [isPreviewingSound, setIsPreviewingSound] = useState<boolean>(false);
 
+  // Focus Scenes & YouTube Study With Me State (#58)
+  const [scene, setScene] = useState<PomodoroSceneId>(() => loadSavedScene());
+  const [activeYouTubeId, setActiveYouTubeId] = useState<string | null>(() => loadActiveYouTubeId());
+  const [savedYouTubeVideos, setSavedYouTubeVideos] = useState<SavedYouTubeVideo[]>(() => loadSavedYouTubeVideos());
+  const [showSceneMenu, setShowSceneMenu] = useState<boolean>(false);
+  const [youtubeMuted, setYoutubeMuted] = useState<boolean>(false);
+
   // Fullscreen, Completion & Custom Duration State
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [showCompletedPrompt, setShowCompletedPrompt] = useState<boolean>(false);
@@ -173,9 +193,62 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
     if (showAmbientMenu) {
       closeAmbientMenu();
     } else {
+      setShowSceneMenu(false);
       setShowAmbientMenu(true);
     }
   }, [showAmbientMenu, closeAmbientMenu]);
+
+  const toggleSceneMenu = useCallback(() => {
+    if (showSceneMenu) {
+      setShowSceneMenu(false);
+    } else {
+      if (showAmbientMenu) {
+        closeAmbientMenu();
+      }
+      setShowSceneMenu(true);
+    }
+  }, [showSceneMenu, showAmbientMenu, closeAmbientMenu]);
+
+  const handleSelectScene = useCallback((nextScene: Exclude<PomodoroSceneId, 'youtube'>) => {
+    setScene(nextScene);
+    saveScene(nextScene);
+  }, []);
+
+  const handleApplyYouTube = useCallback(
+    (videoId: string, label?: string) => {
+      const updated = saveYouTubeVideo(videoId, label);
+      setSavedYouTubeVideos(updated);
+      setActiveYouTubeId(videoId);
+      saveActiveYouTubeId(videoId);
+      setScene('youtube');
+      saveScene('youtube');
+      setShowSceneMenu(false);
+      // Pause internal ambient audio automatically so YouTube audio doesn't clash
+      stopPreviewAudio();
+    },
+    [stopPreviewAudio]
+  );
+
+  const handleRemoveSavedYouTube = useCallback(
+    (videoId: string) => {
+      const updated = removeSavedYouTubeVideo(videoId);
+      setSavedYouTubeVideos(updated);
+      if (activeYouTubeId === videoId) {
+        setActiveYouTubeId(null);
+        saveActiveYouTubeId(null);
+        if (scene === 'youtube') {
+          setScene('none');
+          saveScene('none');
+        }
+      }
+    },
+    [activeYouTubeId, scene]
+  );
+
+  const handleHideYouTube = useCallback(() => {
+    setScene('none');
+    saveScene('none');
+  }, []);
 
   const handleToggleNotify = () => {
     const next = !notifyEnabled;
@@ -242,6 +315,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
     setIsRunning(false);
     setIsEditingCustomMin(false);
     setShowAmbientMenu(false);
+    setShowSceneMenu(false);
     stopPreviewAudio();
     endTimeRef.current = null;
     sessionStartTimeRef.current = null;
@@ -276,6 +350,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
     } else {
       clearPreviewTimer();
       setShowAmbientMenu(false);
+      setShowSceneMenu(false);
       endTimeRef.current = Date.now() + timeLeft * 1000;
       if (!sessionStartTimeRef.current && mode === 'focus') {
         sessionStartTimeRef.current = new Date();
@@ -298,6 +373,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
     soundManager.playClick();
     setIsRunning(false);
     setShowAmbientMenu(false);
+    setShowSceneMenu(false);
     stopPreviewAudio();
     endTimeRef.current = null;
 
@@ -325,6 +401,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
     soundManager.playClick();
     setIsRunning(false);
     setShowAmbientMenu(false);
+    setShowSceneMenu(false);
     stopPreviewAudio();
     endTimeRef.current = null;
     sessionStartTimeRef.current = null;
@@ -471,7 +548,16 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
     }
   };
 
-  // Keyboard Shortcuts (Space for play/pause, Esc closes ambient menu first, then Pomodoro)
+  // Sync fullscreen state when browser exits fullscreen via native Esc
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  // Keyboard Shortcuts (Space for play/pause, Esc closes scene/ambient menu first, then Pomodoro)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isOpen) return;
@@ -479,6 +565,10 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopImmediatePropagation();
+        if (showSceneMenu) {
+          setShowSceneMenu(false);
+          return;
+        }
         if (showAmbientMenu) {
           closeAmbientMenu();
           return;
@@ -511,7 +601,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
 
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [isOpen, showAmbientMenu, isEditingCustomMin, showCompletedPrompt, showDiscardConfirm, isRunning, ambientSound, closeAmbientMenu, stopPreviewAudio, onClose]); // eslint-disable-line react-hooks/exhaustive-deps -- handleTogglePlayPause is a plain handler; adding it only re-binds the listener
+  }, [isOpen, showSceneMenu, showAmbientMenu, isEditingCustomMin, showCompletedPrompt, showDiscardConfirm, isRunning, ambientSound, closeAmbientMenu, stopPreviewAudio, onClose]); // eslint-disable-line react-hooks/exhaustive-deps -- handleTogglePlayPause is a plain handler; adding it only re-binds the listener
 
   useEffect(() => {
     return () => {
@@ -557,28 +647,16 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
 
   if (!isOpen) return null;
 
-  return (
-    <div
-      ref={containerRef}
-      className="fixed inset-0 z-50 bg-black/60 dark:bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 select-none font-sans overflow-hidden animate-in fade-in duration-200"
-    >
-      {/* Outer subtle background glow */}
-      <div
-        className={`absolute inset-0 bg-radial ${themeStyles.bgGlow} pointer-events-none transition-all duration-700`}
-        onClick={(e) => {
-          if (e.target === e.currentTarget && !showCompletedPrompt) {
-            setShowAmbientMenu(false);
-            if (!isRunning) {
-              stopPreviewAudio();
-            }
-            onClose();
-          }
-        }}
-      />
+  const isBuiltInScene = scene !== 'none' && scene !== 'youtube';
+  const isYouTubeCinema = scene === 'youtube' && Boolean(activeYouTubeId);
 
-      {/* CENTERED COMPACT POMODORO CARD */}
+  const pomodoroCard = (
       <div
-        className={`relative z-10 w-full max-w-md bg-[var(--card)] border border-[var(--line)] ${themeStyles.border} rounded-3xl p-4 sm:p-5 shadow-2xl backdrop-blur-xl flex flex-col items-center transition-all duration-300 animate-in zoom-in-95`}
+        className={`relative z-10 w-full max-w-md shrink-0 ${
+          isBuiltInScene
+            ? 'bg-[var(--card)]/85 dark:bg-[var(--card)]/80 border-white/25 dark:border-white/15'
+            : `bg-[var(--card)] border-[var(--line)] ${themeStyles.border}`
+        } border rounded-3xl p-4 sm:p-5 shadow-2xl backdrop-blur-xl flex flex-col items-center transition-all duration-300 animate-in zoom-in-95`}
       >
         <PomodoroHeader
           sessionCount={sessionCount}
@@ -603,11 +681,21 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
           onToggleFullscreen={toggleFullscreen}
           onExitOrMinimize={() => {
             setShowAmbientMenu(false);
+            setShowSceneMenu(false);
             if (!isRunning) {
               stopPreviewAudio();
             }
             onClose();
           }}
+          scene={scene}
+          showSceneMenu={showSceneMenu}
+          onToggleSceneMenu={toggleSceneMenu}
+          onCloseSceneMenu={() => setShowSceneMenu(false)}
+          onSelectScene={handleSelectScene}
+          activeYouTubeId={activeYouTubeId}
+          savedYouTubeVideos={savedYouTubeVideos}
+          onApplyYouTube={handleApplyYouTube}
+          onRemoveSavedYouTube={handleRemoveSavedYouTube}
           lang={lang}
         />
 
@@ -947,6 +1035,101 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
           </div>
         </footer>
       </div>
+  );
+
+  return (
+    <div
+      ref={containerRef}
+      className="fixed inset-0 z-50 bg-black/60 dark:bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 select-none font-sans overflow-hidden animate-in fade-in duration-200"
+    >
+      {isBuiltInScene ? (
+        <PomodoroSceneBackdrop scene={scene} />
+      ) : (
+        <div
+          className={`absolute inset-0 bg-radial ${themeStyles.bgGlow} pointer-events-none transition-all duration-700`}
+        />
+      )}
+
+      {/* Clickable backdrop layer behind content */}
+      <div
+        className="absolute inset-0"
+        onClick={(e) => {
+          if (e.target === e.currentTarget && !showCompletedPrompt) {
+            setShowAmbientMenu(false);
+            setShowSceneMenu(false);
+            if (!isRunning) {
+              stopPreviewAudio();
+            }
+            onClose();
+          }
+        }}
+      />
+
+      {isYouTubeCinema && activeYouTubeId ? (
+        <div
+          className={`relative z-10 w-full ${
+            isFullscreen ? 'max-w-6xl' : 'max-w-5xl'
+          } flex flex-col lg:flex-row items-center justify-center gap-4 max-h-full overflow-y-auto py-1`}
+        >
+          {/* YouTube Study With Me Cinema Panel */}
+          <div className="w-full flex-1 min-w-0 flex flex-col gap-2">
+            <div className="aspect-video w-full rounded-2xl overflow-hidden border border-white/15 bg-black shadow-2xl">
+              <iframe
+                src={buildYouTubeEmbedUrl(activeYouTubeId, { muted: youtubeMuted })}
+                title="Study With Me"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+                className="w-full h-full border-0"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-[var(--card)]/90 border border-[var(--line)] backdrop-blur-xl text-[11px] shadow-md">
+              <span className="font-bold text-[var(--ink)] flex items-center gap-1.5">
+                <span aria-hidden="true">▶️</span>
+                <span>Study With Me</span>
+              </span>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setYoutubeMuted((prev) => !prev)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--line)] bg-[var(--bg)] hover:bg-[var(--card)] text-[var(--ink-soft)] hover:text-[var(--ink)] font-semibold transition-colors cursor-pointer"
+                >
+                  {youtubeMuted ? (
+                    <VolumeX className="w-3.5 h-3.5 text-rose-500" />
+                  ) : (
+                    <Volume2 className="w-3.5 h-3.5 text-indigo-500" />
+                  )}
+                  <span>{youtubeMuted ? (lang === 'ar' ? 'تشغيل الصوت' : 'Unmute') : (lang === 'ar' ? 'كتم الفيديو' : 'Mute')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={toggleSceneMenu}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--line)] bg-[var(--bg)] hover:bg-[var(--card)] text-[var(--ink-soft)] hover:text-[var(--ink)] font-semibold transition-colors cursor-pointer"
+                >
+                  <Link2 className="w-3.5 h-3.5 text-indigo-500" />
+                  <span>{lang === 'ar' ? 'تغيير الرابط' : 'Change link'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleHideYouTube}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 font-semibold transition-colors cursor-pointer"
+                >
+                  <EyeOff className="w-3.5 h-3.5" />
+                  <span>{lang === 'ar' ? 'إخفاء الفيديو' : 'Hide video'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {pomodoroCard}
+        </div>
+      ) : (
+        pomodoroCard
+      )}
 
       {showCompletedPrompt && (
         <PomodoroCompletionModal
