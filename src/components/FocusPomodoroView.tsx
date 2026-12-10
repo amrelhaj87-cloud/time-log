@@ -61,7 +61,8 @@ import {
   saveActiveYouTubeId,
   saveScene,
   saveYouTubeMode,
-  saveYouTubeVideo
+  saveYouTubeVideo,
+  sendYouTubeCommand
 } from '../utils/pomodoroScenes';
 
 export type { PomodoroMode };
@@ -150,6 +151,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
   const [savedYouTubeVideos, setSavedYouTubeVideos] = useState<SavedYouTubeVideo[]>(() => loadSavedYouTubeVideos());
   const [showSceneMenu, setShowSceneMenu] = useState<boolean>(false);
   const [youtubeMuted, setYoutubeMuted] = useState<boolean>(false);
+  const [youtubeAutoplay, setYoutubeAutoplay] = useState<boolean>(true);
   const [showAudioMiniPlayer, setShowAudioMiniPlayer] = useState<boolean>(false);
   const [fsLayout, setFsLayout] = useState<FullscreenHudLayout>('center');
   const [fsControlsVisible, setFsControlsVisible] = useState<boolean>(true);
@@ -173,6 +175,26 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
   const sessionStartTimeRef = useRef<Date | null>(null);
   const previewTimeoutRef = useRef<number | null>(null);
   const fsHideTimerRef = useRef<number | null>(null);
+  const youtubeIframeRef = useRef<HTMLIFrameElement | null>(null);
+  const wasFullscreenRef = useRef<boolean>(false);
+
+  const pauseYouTubeVideo = useCallback(() => {
+    sendYouTubeCommand(youtubeIframeRef.current, 'pauseVideo');
+  }, []);
+
+  const handleToggleYouTubeMute = useCallback(() => {
+    setYoutubeMuted((prev) => {
+      const next = !prev;
+      sendYouTubeCommand(youtubeIframeRef.current, next ? 'mute' : 'unMute');
+      return next;
+    });
+  }, []);
+
+  const handleYouTubeIframeLoad = useCallback(() => {
+    if (youtubeMuted) {
+      sendYouTubeCommand(youtubeIframeRef.current, 'mute');
+    }
+  }, [youtubeMuted]);
 
   const bumpFsControls = useCallback(() => {
     setFsControlsVisible(true);
@@ -272,6 +294,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
     (nextMode: Exclude<YouTubePlayMode, 'off'>) => {
       setYoutubeMode(nextMode);
       saveYouTubeMode(nextMode);
+      setYoutubeAutoplay(true);
       setShowAudioMiniPlayer(false);
       if (isFullscreen) {
         setFsLayout(nextMode === 'video' ? 'corner' : 'center');
@@ -288,6 +311,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
       saveActiveYouTubeId(videoId);
       setYoutubeMode(nextMode);
       saveYouTubeMode(nextMode);
+      setYoutubeAutoplay(true);
       setShowAudioMiniPlayer(false);
       setShowSceneMenu(false);
       if (isFullscreen && nextMode === 'video') {
@@ -300,10 +324,11 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
   );
 
   const handleStopYouTube = useCallback(() => {
+    pauseYouTubeVideo();
     setYoutubeMode('off');
     saveYouTubeMode('off');
     setShowAudioMiniPlayer(false);
-  }, []);
+  }, [pauseYouTubeVideo]);
 
   const handleRemoveSavedYouTube = useCallback(
     (videoId: string) => {
@@ -607,21 +632,29 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
   const toggleFullscreen = async () => {
     const entering = !document.fullscreenElement && !isFullscreen;
     if (entering) {
+      setYoutubeAutoplay(true);
       setFsLayout(youtubeMode === 'video' && activeYouTubeId ? 'corner' : 'center');
       setFsControlsVisible(true);
+    } else {
+      pauseYouTubeVideo();
+      setYoutubeAutoplay(false);
     }
     try {
       if (!document.fullscreenElement) {
         if (containerRef.current) {
           await containerRef.current.requestFullscreen();
+          wasFullscreenRef.current = true;
           setIsFullscreen(true);
         }
       } else {
         await document.exitFullscreen();
+        wasFullscreenRef.current = false;
         setIsFullscreen(false);
       }
     } catch {
-      setIsFullscreen(!isFullscreen);
+      const nextFs = !isFullscreen;
+      wasFullscreenRef.current = nextFs;
+      setIsFullscreen(nextFs);
     }
   };
 
@@ -638,13 +671,19 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
   // Sync fullscreen state when browser exits fullscreen via native Esc
   useEffect(() => {
     const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
+      const active = Boolean(document.fullscreenElement);
+      if (wasFullscreenRef.current && !active) {
+        pauseYouTubeVideo();
+        setYoutubeAutoplay(false);
+      }
+      wasFullscreenRef.current = active;
+      setIsFullscreen(active);
     };
     document.addEventListener('fullscreenchange', onFsChange);
     return () => document.removeEventListener('fullscreenchange', onFsChange);
-  }, []);
+  }, [pauseYouTubeVideo]);
 
-  // Keyboard Shortcuts (Space for play/pause, Esc closes scene/ambient menu first, then Pomodoro)
+  // Keyboard Shortcuts (Space for play/pause, Esc closes scene/ambient menu or exits fullscreen first, then Pomodoro)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isOpen) return;
@@ -668,6 +707,14 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
           setShowDiscardConfirm((prev) => !prev);
           return;
         }
+        if (isFullscreen) {
+          pauseYouTubeVideo();
+          setYoutubeAutoplay(false);
+          wasFullscreenRef.current = false;
+          setIsFullscreen(false);
+          return;
+        }
+        pauseYouTubeVideo();
         if (!isRunning) {
           stopPreviewAudio();
         }
@@ -688,7 +735,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
 
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [isOpen, showSceneMenu, showAmbientMenu, isEditingCustomMin, showCompletedPrompt, showDiscardConfirm, isRunning, ambientSound, closeAmbientMenu, stopPreviewAudio, onClose]); // eslint-disable-line react-hooks/exhaustive-deps -- handleTogglePlayPause is a plain handler; adding it only re-binds the listener
+  }, [isOpen, isFullscreen, showSceneMenu, showAmbientMenu, isEditingCustomMin, showCompletedPrompt, showDiscardConfirm, isRunning, ambientSound, closeAmbientMenu, stopPreviewAudio, pauseYouTubeVideo, onClose]); // eslint-disable-line react-hooks/exhaustive-deps -- handleTogglePlayPause is a plain handler; adding it only re-binds the listener
 
   useEffect(() => {
     return () => {
@@ -770,6 +817,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
           onExitOrMinimize={() => {
             setShowAmbientMenu(false);
             setShowSceneMenu(false);
+            pauseYouTubeVideo();
             if (!isRunning) {
               stopPreviewAudio();
             }
@@ -1166,7 +1214,9 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
       {isYouTubeVideo && isFullscreen && activeYouTubeId ? (
         /* Full-Bleed interactive YouTube background in Fullscreen with floating timer HUD above */
         <iframe
-          src={buildYouTubeEmbedUrl(activeYouTubeId, { muted: youtubeMuted })}
+          ref={youtubeIframeRef}
+          onLoad={handleYouTubeIframeLoad}
+          src={buildYouTubeEmbedUrl(activeYouTubeId, { autoplay: youtubeAutoplay })}
           title="Study With Me Fullscreen"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
@@ -1189,6 +1239,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
             if (e.target === e.currentTarget && !showCompletedPrompt) {
               setShowAmbientMenu(false);
               setShowSceneMenu(false);
+              pauseYouTubeVideo();
               if (!isRunning) {
                 stopPreviewAudio();
               }
@@ -1222,7 +1273,9 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
           )}
           <div className={showAudioMiniPlayer ? 'aspect-video w-full' : 'w-full h-full'}>
             <iframe
-              src={buildYouTubeEmbedUrl(activeYouTubeId, { muted: youtubeMuted })}
+              ref={youtubeIframeRef}
+              onLoad={handleYouTubeIframeLoad}
+              src={buildYouTubeEmbedUrl(activeYouTubeId, { autoplay: youtubeAutoplay })}
               title="Study With Me Audio"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               referrerPolicy="strict-origin-when-cross-origin"
@@ -1253,6 +1306,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
           onClosePomodoro={() => {
             setShowAmbientMenu(false);
             setShowSceneMenu(false);
+            pauseYouTubeVideo();
             if (!isRunning) {
               stopPreviewAudio();
             }
@@ -1281,7 +1335,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
           onStopYouTube={handleStopYouTube}
           onRemoveSavedYouTube={handleRemoveSavedYouTube}
           youtubeMuted={youtubeMuted}
-          onToggleYouTubeMute={() => setYoutubeMuted((prev) => !prev)}
+          onToggleYouTubeMute={handleToggleYouTubeMute}
           onToggleMiniPlayer={() => setShowAudioMiniPlayer((prev) => !prev)}
           lang={lang}
         />
@@ -1291,7 +1345,9 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
           <div className="w-full flex-1 min-w-0 flex flex-col gap-2">
             <div className="aspect-video w-full rounded-2xl overflow-hidden border border-white/15 bg-black shadow-2xl">
               <iframe
-                src={buildYouTubeEmbedUrl(activeYouTubeId, { muted: youtubeMuted })}
+                ref={youtubeIframeRef}
+                onLoad={handleYouTubeIframeLoad}
+                src={buildYouTubeEmbedUrl(activeYouTubeId, { autoplay: youtubeAutoplay })}
                 title="Study With Me"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
@@ -1327,7 +1383,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => setYoutubeMuted((prev) => !prev)}
+                  onClick={handleToggleYouTubeMute}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--line)] bg-[var(--bg)] hover:bg-[var(--card)] text-[var(--ink-soft)] hover:text-[var(--ink)] font-semibold transition-colors cursor-pointer"
                 >
                   {youtubeMuted ? (

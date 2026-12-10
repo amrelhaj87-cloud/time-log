@@ -24,6 +24,7 @@ interface PomodoroSceneMenuProps {
   onRemoveSavedVideo: (videoId: string) => void;
   onToggleFullscreen: () => void;
   menuPlacement?: 'bottom' | 'top';
+  menuAlign?: 'auto' | 'left' | 'right';
   triggerClassName?: string;
   lang: 'ar' | 'en';
 }
@@ -45,6 +46,7 @@ export const PomodoroSceneMenu: React.FC<PomodoroSceneMenuProps> = ({
   onRemoveSavedVideo,
   onToggleFullscreen,
   menuPlacement = 'bottom',
+  menuAlign = 'auto',
   triggerClassName,
   lang
 }) => {
@@ -78,7 +80,9 @@ export const PomodoroSceneMenu: React.FC<PomodoroSceneMenuProps> = ({
 
   const activeBuiltIn = POMODORO_SCENE_OPTIONS.find((o) => o.id === scene);
   const isActive = scene !== 'none' || youtubeMode !== 'off';
-  const placementClass = menuPlacement === 'top' ? 'bottom-full mb-2 end-0' : 'top-full mt-2 end-0';
+  const alignClass = menuAlign === 'left' ? 'left-0' : menuAlign === 'right' ? 'right-0' : 'end-0';
+  const placementClass =
+    menuPlacement === 'top' ? `bottom-full mb-2 ${alignClass}` : `top-full mt-2 ${alignClass}`;
 
   const handleSubmitUrl = (e: React.FormEvent) => {
     e.preventDefault();
@@ -142,7 +146,7 @@ export const PomodoroSceneMenu: React.FC<PomodoroSceneMenuProps> = ({
 
       {isOpen && (
         <div
-          className={`absolute ${placementClass} w-64 sm:w-72 bg-[var(--card)] border border-[var(--line)] rounded-2xl p-3 shadow-2xl backdrop-blur-2xl z-40 animate-in fade-in zoom-in-95`}
+          className={`absolute ${placementClass} w-64 sm:w-72 max-h-[60vh] overflow-y-auto bg-[var(--card)] border border-[var(--line)] rounded-2xl p-3 shadow-2xl backdrop-blur-2xl z-40 animate-in fade-in zoom-in-95`}
         >
           <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--line)]">
             <span className="text-[11px] font-bold text-[var(--ink)] flex items-center gap-1.5">

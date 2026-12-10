@@ -2,16 +2,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   SCENE_STORAGE_KEY,
   buildYouTubeEmbedUrl,
+  clampHudPosition,
   extractYouTubeVideoId,
+  getDefaultHudPosition,
   loadActiveYouTubeId,
+  loadSavedHudPosition,
   loadSavedScene,
   loadSavedYouTubeVideos,
   loadYouTubeMode,
   removeSavedYouTubeVideo,
   saveActiveYouTubeId,
+  saveHudPosition,
   saveScene,
   saveYouTubeMode,
-  saveYouTubeVideo
+  saveYouTubeVideo,
+  sendYouTubeCommand
 } from './pomodoroScenes';
 
 describe('pomodoroScenes helpers', () => {
@@ -55,14 +60,39 @@ describe('pomodoroScenes helpers', () => {
     expect(extractYouTubeVideoId('not a url at all')).toBeNull();
   });
 
-  it('builds privacy-enhanced youtube-nocookie embed URLs', () => {
-    const url = buildYouTubeEmbedUrl('jfKfPfyJRdk');
+  it('builds privacy-enhanced youtube-nocookie embed URLs with enablejsapi', () => {
+    const url = buildYouTubeEmbedUrl('jfKfPfyJRdk', { origin: 'https://time-log-rouge.vercel.app' });
     expect(url).toContain('https://www.youtube-nocookie.com/embed/jfKfPfyJRdk');
     expect(url).toContain('autoplay=1');
+    expect(url).toContain('enablejsapi=1');
+    expect(url).toContain('origin=https%3A%2F%2Ftime-log-rouge.vercel.app');
     expect(url).not.toContain('&mute=1');
 
-    const mutedUrl = buildYouTubeEmbedUrl('jfKfPfyJRdk', { muted: true });
-    expect(mutedUrl).toContain('&mute=1');
+    const mutedPausedUrl = buildYouTubeEmbedUrl('jfKfPfyJRdk', { muted: true, autoplay: false });
+    expect(mutedPausedUrl).toContain('autoplay=0');
+    expect(mutedPausedUrl).toContain('&mute=1');
+  });
+
+  it('sends postMessage commands safely to YouTube iframe', () => {
+    expect(sendYouTubeCommand(null, 'mute')).toBe(false);
+    const postMessage = vi.fn();
+    const fakeIframe = { contentWindow: { postMessage } } as unknown as HTMLIFrameElement;
+    expect(sendYouTubeCommand(fakeIframe, 'pauseVideo')).toBe(true);
+    expect(postMessage).toHaveBeenCalledWith(
+      JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }),
+      '*'
+    );
+  });
+
+  it('defaults corner HUD to top-left, clamps to viewport, and persists position', () => {
+    expect(getDefaultHudPosition(16)).toEqual({ x: 16, y: 16 });
+    expect(clampHudPosition({ x: -50, y: 2000 }, 1280, 800, 300, 140, 12)).toEqual({
+      x: 12,
+      y: 648
+    });
+    expect(loadSavedHudPosition()).toBeNull();
+    saveHudPosition({ x: 24.4, y: 38.7 });
+    expect(loadSavedHudPosition()).toEqual({ x: 24, y: 39 });
   });
 
   it('persists background scene, migrates legacy youtube scene, and stores YouTube mode', () => {

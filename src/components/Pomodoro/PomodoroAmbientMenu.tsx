@@ -22,6 +22,7 @@ interface PomodoroAmbientMenuProps {
   volume: number;
   onVolumeChange: (vol: number) => void;
   menuPlacement?: 'bottom' | 'top';
+  menuAlign?: 'auto' | 'left' | 'right';
   triggerClassName?: string;
   lang: 'ar' | 'en';
 }
@@ -41,6 +42,7 @@ export const PomodoroAmbientMenu: React.FC<PomodoroAmbientMenuProps> = ({
   volume,
   onVolumeChange,
   menuPlacement = 'bottom',
+  menuAlign = 'auto',
   triggerClassName,
   lang
 }) => {
@@ -63,8 +65,9 @@ export const PomodoroAmbientMenu: React.FC<PomodoroAmbientMenuProps> = ({
     };
   }, [showAmbientMenu, onCloseAmbientMenu]);
 
+  const alignClass = menuAlign === 'left' ? 'left-0' : menuAlign === 'right' ? 'right-0' : 'end-0';
   const placementClass =
-    menuPlacement === 'top' ? 'bottom-full mb-2 end-0' : 'top-full mt-2 end-0';
+    menuPlacement === 'top' ? `bottom-full mb-2 ${alignClass}` : `top-full mt-2 ${alignClass}`;
 
   return (
     <div ref={ambientMenuRef} className="relative">

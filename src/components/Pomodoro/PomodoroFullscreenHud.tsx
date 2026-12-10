@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  GripHorizontal,
   Maximize2,
   Minimize2,
   Pause,
@@ -15,9 +16,14 @@ import { STRINGS } from '../../constants/config';
 import { AmbientSoundType } from '../../utils/ambientAudio';
 import { PomodoroMode } from '../../utils/pomodoroHelpers';
 import {
+  HudPosition,
   PomodoroBackgroundScene,
   SavedYouTubeVideo,
-  YouTubePlayMode
+  YouTubePlayMode,
+  clampHudPosition,
+  getDefaultHudPosition,
+  loadSavedHudPosition,
+  saveHudPosition
 } from '../../utils/pomodoroScenes';
 import { PomodoroAmbientMenu } from './PomodoroAmbientMenu';
 import { PomodoroSceneMenu } from './PomodoroSceneMenu';
@@ -133,18 +139,119 @@ export const PomodoroFullscreenHud: React.FC<PomodoroFullscreenHudProps> = ({
 
   const modePillLabel = isBreak ? `☕ ${t.pomoBreak}` : `🎯 ${t.pomoFocus}`;
 
+  // Draggable corner capsule state (defaults to Top-Left)
+  const hudRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+  } | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [hudPos, setHudPos] = useState<HudPosition>(
+    () => loadSavedHudPosition() ?? getDefaultHudPosition(16)
+  );
+
+  const clampToViewport = useCallback((pos: HudPosition): HudPosition => {
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+    const rect = hudRef.current?.getBoundingClientRect();
+    const hudW = rect?.width || 300;
+    const hudH = rect?.height || 132;
+    return clampHudPosition(pos, vw, vh, hudW, hudH, 12);
+  }, []);
+
+  useEffect(() => {
+    if (layout !== 'corner') return;
+    setHudPos((prev) => clampToViewport(prev));
+    const onResize = () => {
+      setHudPos((prev) => clampToViewport(prev));
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [layout, clampToViewport]);
+
+  const handleCornerPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, input, a, [data-no-drag="true"]')) return;
+    onUserActivity();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragStateRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: hudPos.x,
+      originY: hudPos.y
+    };
+    setIsDragging(true);
+  };
+
+  const handleCornerPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const next = clampToViewport({
+      x: drag.originX + (e.clientX - drag.startX),
+      y: drag.originY + (e.clientY - drag.startY)
+    });
+    setHudPos(next);
+  };
+
+  const handleCornerPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    dragStateRef.current = null;
+    setIsDragging(false);
+    saveHudPosition(hudPos);
+  };
+
+  const handleResetCornerPosition = () => {
+    const def = clampToViewport(getDefaultHudPosition(16));
+    setHudPos(def);
+    saveHudPosition(def);
+  };
+
   if (layout === 'corner') {
     const ringRadius = 18;
     const ringCircumference = 2 * Math.PI * ringRadius;
     const ringOffset = ringCircumference - (progressPercent / 100) * ringCircumference;
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+    const cornerPlacement = hudPos.y < vh * 0.42 ? 'bottom' : 'top';
+    const cornerAlign = hudPos.x + 155 < vw / 2 ? 'left' : 'right';
 
     return (
       <div className="fixed inset-0 z-20 pointer-events-none">
+        {/* Transparent drag shield prevents YouTube iframe from stealing pointer events while dragging */}
+        {isDragging && <div className="fixed inset-0 z-10 pointer-events-auto cursor-grabbing" />}
+
         <div
+          ref={hudRef}
           onMouseEnter={onUserActivity}
           onMouseMove={onUserActivity}
-          className="fixed bottom-4 end-4 sm:bottom-6 sm:end-6 pointer-events-auto bg-slate-950/80 border border-white/15 backdrop-blur-xl text-white rounded-2xl p-3 shadow-2xl flex flex-col gap-2.5 max-w-[310px]"
+          onPointerDown={handleCornerPointerDown}
+          onPointerMove={handleCornerPointerMove}
+          onPointerUp={handleCornerPointerUp}
+          onPointerCancel={handleCornerPointerUp}
+          style={{ left: `${hudPos.x}px`, top: `${hudPos.y}px` }}
+          className={`fixed z-20 pointer-events-auto bg-slate-950/82 border border-white/15 backdrop-blur-xl text-white rounded-2xl p-3 pt-1.5 shadow-2xl flex flex-col gap-2 max-w-[310px] select-none touch-none ${
+            isDragging ? 'cursor-grabbing ring-2 ring-indigo-400/60' : 'cursor-grab'
+          }`}
         >
+          {/* Drag handle grip (double-click resets to Top-Left) */}
+          <div
+            onDoubleClick={handleResetCornerPosition}
+            title={
+              lang === 'ar'
+                ? 'اسحب لتحريك التايمر · انقر مرتين لإعادته لأعلى اليسار'
+                : 'Drag to move timer · Double-click to reset top-left'
+            }
+            className="flex items-center justify-center py-0.5 text-white/35 hover:text-white/75 transition-colors"
+          >
+            <GripHorizontal className="w-4 h-4" />
+          </div>
+
           <div className="flex items-center gap-3">
             {/* Mini circular ring */}
             <div className="relative w-11 h-11 shrink-0 flex items-center justify-center">
@@ -246,7 +353,8 @@ export const PomodoroFullscreenHud: React.FC<PomodoroFullscreenHudProps> = ({
                 onToggleMute={onToggleMute}
                 volume={volume}
                 onVolumeChange={onVolumeChange}
-                menuPlacement="top"
+                menuPlacement={cornerPlacement}
+                menuAlign={cornerAlign}
                 triggerClassName={HUD_ICON_BTN}
                 lang={lang}
               />
@@ -266,7 +374,8 @@ export const PomodoroFullscreenHud: React.FC<PomodoroFullscreenHudProps> = ({
                 onStopYouTube={onStopYouTube}
                 onRemoveSavedVideo={onRemoveSavedYouTube}
                 onToggleFullscreen={onExitFullscreen}
-                menuPlacement="top"
+                menuPlacement={cornerPlacement}
+                menuAlign={cornerAlign}
                 triggerClassName={HUD_ICON_BTN}
                 lang={lang}
               />
@@ -328,9 +437,9 @@ export const PomodoroFullscreenHud: React.FC<PomodoroFullscreenHudProps> = ({
             type="button"
             onClick={() => onChangeLayout('corner')}
             className="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold transition-colors cursor-pointer"
-            title={lang === 'ar' ? 'تصغير التايمر في الزاوية' : 'Corner capsule mode'}
+            title={lang === 'ar' ? 'تصغير التايمر في الزاوية (قابل للسحب)' : 'Draggable corner capsule mode'}
           >
-            ↙ {lang === 'ar' ? 'زاوية' : 'Corner'}
+            ↖ {lang === 'ar' ? 'زاوية' : 'Corner'}
           </button>
 
           <PomodoroAmbientMenu

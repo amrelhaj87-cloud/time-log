@@ -27,6 +27,14 @@ export const SCENE_STORAGE_KEY = 'pomo_scene_v1';
 export const YT_ACTIVE_KEY = 'pomo_youtube_active_v1';
 export const YT_HISTORY_KEY = 'pomo_youtube_history_v1';
 export const YT_MODE_KEY = 'pomo_youtube_mode_v1';
+export const HUD_POS_STORAGE_KEY = 'pomo_hud_corner_pos_v1';
+
+export type YouTubeCommand = 'mute' | 'unMute' | 'pauseVideo' | 'playVideo';
+
+export interface HudPosition {
+  x: number;
+  y: number;
+}
 
 const YT_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
 const VALID_SCENE_IDS = new Set<PomodoroBackgroundScene>(['none', 'rain', 'forest', 'aurora', 'stars']);
@@ -86,11 +94,83 @@ export function extractYouTubeVideoId(input: string): string | null {
   return candidate && YT_ID_RE.test(candidate) ? candidate : null;
 }
 
-/** Builds a privacy-enhanced youtube-nocookie embed URL with optional mute. */
-export function buildYouTubeEmbedUrl(videoId: string, opts?: { muted?: boolean }): string {
+/** Builds a privacy-enhanced youtube-nocookie embed URL with IFrame JS API enabled. */
+export function buildYouTubeEmbedUrl(
+  videoId: string,
+  opts?: { muted?: boolean; autoplay?: boolean; origin?: string }
+): string {
   const safeId = YT_ID_RE.test(videoId) ? videoId : '';
+  const autoplayParam = opts?.autoplay === false ? '0' : '1';
   const muteParam = opts?.muted ? '&mute=1' : '';
-  return `https://www.youtube-nocookie.com/embed/${safeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&loop=1&playlist=${safeId}${muteParam}`;
+  const rawOrigin =
+    opts?.origin ??
+    (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
+      ? window.location.origin
+      : '');
+  const originParam = rawOrigin ? `&origin=${encodeURIComponent(rawOrigin)}` : '';
+  return `https://www.youtube-nocookie.com/embed/${safeId}?autoplay=${autoplayParam}&rel=0&modestbranding=1&playsinline=1&loop=1&playlist=${safeId}&enablejsapi=1${originParam}${muteParam}`;
+}
+
+/** Sends a non-reloading player command to an embedded YouTube iframe via postMessage. */
+export function sendYouTubeCommand(iframe: HTMLIFrameElement | null, func: YouTubeCommand): boolean {
+  if (!iframe || !iframe.contentWindow) return false;
+  try {
+    iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function getDefaultHudPosition(margin = 16): HudPosition {
+  return { x: margin, y: margin };
+}
+
+export function clampHudPosition(
+  pos: HudPosition,
+  viewportW: number,
+  viewportH: number,
+  hudW: number,
+  hudH: number,
+  margin = 12
+): HudPosition {
+  const maxX = Math.max(margin, viewportW - hudW - margin);
+  const maxY = Math.max(margin, viewportH - hudH - margin);
+  return {
+    x: Math.round(Math.min(maxX, Math.max(margin, pos.x))),
+    y: Math.round(Math.min(maxY, Math.max(margin, pos.y)))
+  };
+}
+
+export function loadSavedHudPosition(): HudPosition | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const raw = localStorage.getItem(HUD_POS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      parsed &&
+      typeof parsed.x === 'number' &&
+      Number.isFinite(parsed.x) &&
+      typeof parsed.y === 'number' &&
+      Number.isFinite(parsed.y)
+    ) {
+      return { x: parsed.x, y: parsed.y };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveHudPosition(pos: HudPosition): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(HUD_POS_STORAGE_KEY, JSON.stringify({ x: Math.round(pos.x), y: Math.round(pos.y) }));
+    }
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 export function loadSavedScene(): PomodoroBackgroundScene {
