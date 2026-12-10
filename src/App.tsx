@@ -89,6 +89,7 @@ import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { HoursSectionHeader } from './components/HoursSectionHeader';
 import { ToolsBar } from './components/ToolsBar';
 import { AppFooter } from './components/AppFooter';
+import { ThemeFlankBackdrop } from './components/ThemeFlankBackdrop';
 
 
 export default function App() {
@@ -990,7 +991,9 @@ export default function App() {
 
 
   return (
-    <div className="max-w-4xl mx-auto px-3 py-3 md:py-5 pb-4 md:pb-6 select-text">
+    <>
+      <ThemeFlankBackdrop palette={themePalette} isDark={isDarkEffective} />
+      <div className="relative z-[1] max-w-4xl mx-auto px-3 py-3 md:py-5 pb-4 md:pb-6 select-text">
       {/* Birthday Reminder Banner */}
       {bdayBannerText && (
         <div className="bday-banner bg-gradient-to-r from-[var(--amber-tint)] to-amber-100 border border-[var(--amber)] text-[var(--teal-dark)] rounded-2xl py-2 px-4 text-xs font-black text-center mb-3 shadow-sm">
@@ -1460,6 +1463,7 @@ export default function App() {
 
       {/* New-version prompt when a Service Worker update is waiting */}
       <UpdateToast />
-    </div>
+      </div>
+    </>
   );
 }

@@ -12,7 +12,6 @@ import {
 import { APP_VERSION, DEFAULT_TAG_TARGETS } from '../../constants/config';
 import { DEFAULT_FONT_FAMILY } from '../../constants/themes';
 import { soundManager } from '../../utils/soundEffects';
-import { shareOrCopyApp } from '../../utils/shareApp';
 import { DeleteDataSection } from '../DeleteDataSection';
 import { AppearanceAndSoundRows } from '../Settings/AppearanceAndSoundRows';
 import { DisplayAndMindfulRows } from '../Settings/DisplayAndMindfulRows';
@@ -138,15 +137,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [birthDateInput, setBirthDateInput] = useState(userBirthDate);
   const [ageOptInput, setAgeOptInput] = useState<AgeDisplayOpt>(ageDisplayOpt);
   const [syncResultMsg, setSyncResultMsg] = useState<string | null>(null);
-  const [shareFeedback, setShareFeedback] = useState<'shared' | 'copied' | null>(null);
-
-  const handleShareApp = async () => {
-    const res = await shareOrCopyApp(lang);
-    if (res === 'shared' || res === 'copied') {
-      setShareFeedback(res);
-      setTimeout(() => setShareFeedback(null), 2500);
-    }
-  };
 
   const handleTriggerManualCloudSync = async () => {
     if (!onSyncAllToCloudNow) return;
@@ -273,8 +263,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   onConnectGCal={onConnectGCal}
                   onDisconnectGCal={onDisconnectGCal}
                   onToggleCalSync={onToggleCalSync}
-                  shareFeedback={shareFeedback}
-                  onShareApp={handleShareApp}
                   lang={lang}
                 />
               </div>

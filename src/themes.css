@@ -108,163 +108,189 @@
   --ai-tint: #141E1A;
 }
 
-/* ── sunset (orange accent) ── */
-:root[data-palette="sunset"] {
-  --color-slate-50: oklch(98.4% 0.002 45);
-  --color-slate-100: oklch(96.8% 0.005 45);
-  --color-slate-200: oklch(92.9% 0.010 45);
-  --color-slate-300: oklch(86.9% 0.017 45);
-  --color-slate-400: oklch(70.4% 0.030 45);
-  --color-slate-500: oklch(55.4% 0.035 45);
-  --color-slate-600: oklch(44.6% 0.032 45);
-  --color-slate-700: oklch(37.2% 0.033 45);
-  --color-slate-800: oklch(27.9% 0.031 45);
-  --color-slate-900: oklch(20.8% 0.032 45);
-  --color-slate-950: oklch(12.9% 0.032 45);
-  --color-indigo-50: oklch(98% 0.016 73.684);
-  --color-indigo-100: oklch(95.4% 0.038 75.164);
-  --color-indigo-200: oklch(90.1% 0.076 70.697);
-  --color-indigo-300: oklch(83.7% 0.128 66.29);
-  --color-indigo-400: oklch(75% 0.183 55.934);
-  --color-indigo-500: oklch(70.5% 0.213 47.604);
-  --color-indigo-600: oklch(64.6% 0.222 41.116);
-  --color-indigo-700: oklch(55.3% 0.195 38.402);
-  --color-indigo-800: oklch(47% 0.157 37.304);
-  --color-indigo-900: oklch(40.8% 0.123 38.172);
-  --color-indigo-950: oklch(26.6% 0.079 36.259);
-  --bg: #FBF3EC;
-  --card: #FFFCFA;
-  --card-subtle: #F8EADF;
-  --line: #EED8C7;
-  --line-subtle: #F6E7DB;
-  --teal-dark: #4A1D0A;
-  --sleep-block-bg: #FBF3EC;
-  --sleep-block-border: #EBC9B0;
-  --ai-purple: oklch(64.6% 0.222 41.116);
-  --ai-tint: oklch(98% 0.016 73.684);
+/* ── newsprint (editorial crimson accent) ── */
+:root[data-palette="newsprint"] {
+  --color-slate-50: oklch(98% 0.006 85);
+  --color-slate-100: oklch(95.5% 0.01 85);
+  --color-slate-200: oklch(91% 0.014 82);
+  --color-slate-300: oklch(84% 0.018 80);
+  --color-slate-400: oklch(67% 0.02 78);
+  --color-slate-500: oklch(52% 0.018 75);
+  --color-slate-600: oklch(42% 0.016 75);
+  --color-slate-700: oklch(34% 0.015 72);
+  --color-slate-800: oklch(25% 0.013 70);
+  --color-slate-900: oklch(18% 0.012 70);
+  --color-slate-950: oklch(12% 0.01 70);
+  --color-indigo-50: oklch(97.2% 0.014 22);
+  --color-indigo-100: oklch(93.8% 0.032 22);
+  --color-indigo-200: oklch(88% 0.068 22);
+  --color-indigo-300: oklch(79% 0.125 23);
+  --color-indigo-400: oklch(69% 0.175 24);
+  --color-indigo-500: oklch(58% 0.21 26);
+  --color-indigo-600: oklch(48% 0.195 26);
+  --color-indigo-700: oklch(41% 0.17 26);
+  --color-indigo-800: oklch(35% 0.14 26);
+  --color-indigo-900: oklch(30% 0.115 26);
+  --color-indigo-950: oklch(21% 0.08 26);
+  --bg: #E8E3D7;
+  --card: #FAF8F3;
+  --card-subtle: #F1EDE2;
+  --line: #BEB5A0;
+  --line-subtle: #DDD6C6;
+  --ink: #12110F;
+  --ink-soft: #444038;
+  --ink-faint: #787266;
+  --teal-dark: #7F1D1D;
+  --sleep-block-bg: #EFECE3;
+  --sleep-block-border: #C4BBA8;
+  --ai-purple: oklch(48% 0.195 26);
+  --ai-tint: oklch(97.2% 0.014 22);
+  --shadow: 4px 4px 0 rgba(18, 17, 15, 0.85);
 }
-:root.dark[data-palette="sunset"] {
-  --bg: #1A1310;
-  --card: #241B16;
-  --card-subtle: #1F1713;
-  --line: #3A2C24;
-  --line-subtle: #2B211B;
-  --teal-dark: #FDBA74;
-  --sleep-block-bg: #1F1713;
-  --sleep-block-border: #3A2C24;
-  --ai-purple: oklch(75% 0.183 55.934);
-  --ai-tint: #1F1713;
-}
-
-/* ── rose (rose accent) ── */
-:root[data-palette="rose"] {
-  --color-slate-50: oklch(98.4% 0.002 10);
-  --color-slate-100: oklch(96.8% 0.005 10);
-  --color-slate-200: oklch(92.9% 0.010 10);
-  --color-slate-300: oklch(86.9% 0.017 10);
-  --color-slate-400: oklch(70.4% 0.030 10);
-  --color-slate-500: oklch(55.4% 0.035 10);
-  --color-slate-600: oklch(44.6% 0.032 10);
-  --color-slate-700: oklch(37.2% 0.033 10);
-  --color-slate-800: oklch(27.9% 0.031 10);
-  --color-slate-900: oklch(20.8% 0.032 10);
-  --color-slate-950: oklch(12.9% 0.032 10);
-  --color-indigo-50: oklch(96.9% 0.015 12.422);
-  --color-indigo-100: oklch(94.1% 0.03 12.58);
-  --color-indigo-200: oklch(89.2% 0.058 10.001);
-  --color-indigo-300: oklch(81% 0.117 11.638);
-  --color-indigo-400: oklch(71.2% 0.194 13.428);
-  --color-indigo-500: oklch(64.5% 0.246 16.439);
-  --color-indigo-600: oklch(58.6% 0.253 17.585);
-  --color-indigo-700: oklch(51.4% 0.222 16.935);
-  --color-indigo-800: oklch(45.5% 0.188 13.697);
-  --color-indigo-900: oklch(41% 0.159 10.272);
-  --color-indigo-950: oklch(27.1% 0.105 12.094);
-  --bg: #F9F0F3;
-  --card: #FFFCFD;
-  --card-subtle: #F5E5EB;
-  --line: #ECD3DC;
-  --line-subtle: #F3E3E9;
-  --teal-dark: #4C0D24;
-  --sleep-block-bg: #F9F0F3;
-  --sleep-block-border: #E8C0CF;
-  --ai-purple: oklch(58.6% 0.253 17.585);
-  --ai-tint: oklch(96.9% 0.015 12.422);
-}
-:root.dark[data-palette="rose"] {
-  --bg: #1A1115;
-  --card: #24181E;
-  --card-subtle: #1F1419;
-  --line: #3B2731;
-  --line-subtle: #2C1D24;
-  --teal-dark: #FDA4AF;
-  --sleep-block-bg: #1F1419;
-  --sleep-block-border: #3B2731;
-  --ai-purple: oklch(71.2% 0.194 13.428);
-  --ai-tint: #1F1419;
+:root.dark[data-palette="newsprint"] {
+  --bg: #11100D;
+  --card: #1A1814;
+  --card-subtle: #151310;
+  --line: #3E392F;
+  --line-subtle: #28251E;
+  --ink: #EDE9DE;
+  --ink-soft: #B8B0A0;
+  --ink-faint: #7E776A;
+  --teal-dark: #FCA5A5;
+  --sleep-block-bg: #151310;
+  --sleep-block-border: #3B362D;
+  --ai-purple: oklch(69% 0.175 24);
+  --ai-tint: #231917;
+  --shadow: 4px 4px 0 rgba(0, 0, 0, 0.85);
 }
 
-/* ── paper (amber accent) ── */
-:root[data-palette="paper"] {
-  --color-slate-50: oklch(98.4% 0.002 75);
-  --color-slate-100: oklch(96.8% 0.004 75);
-  --color-slate-200: oklch(92.9% 0.008 75);
-  --color-slate-300: oklch(86.9% 0.013 75);
-  --color-slate-400: oklch(70.4% 0.024 75);
-  --color-slate-500: oklch(55.4% 0.028 75);
-  --color-slate-600: oklch(44.6% 0.026 75);
-  --color-slate-700: oklch(37.2% 0.026 75);
-  --color-slate-800: oklch(27.9% 0.025 75);
-  --color-slate-900: oklch(20.8% 0.025 75);
-  --color-slate-950: oklch(12.9% 0.025 75);
-  --color-indigo-50: oklch(98.7% 0.022 95.277);
-  --color-indigo-100: oklch(96.2% 0.059 95.617);
-  --color-indigo-200: oklch(92.4% 0.12 95.746);
-  --color-indigo-300: oklch(87.9% 0.169 91.605);
-  --color-indigo-400: oklch(82.8% 0.189 84.429);
-  --color-indigo-500: oklch(76.9% 0.188 70.08);
-  --color-indigo-600: oklch(66.6% 0.179 58.318);
-  --color-indigo-700: oklch(55.5% 0.163 48.998);
-  --color-indigo-800: oklch(47.3% 0.137 46.201);
-  --color-indigo-900: oklch(41.4% 0.112 45.904);
-  --color-indigo-950: oklch(27.9% 0.077 45.635);
-  --bg: #F4EFE4;
-  --card: #FCFAF4;
-  --card-subtle: #EFE8DA;
-  --line: #E2D8C3;
-  --line-subtle: #EFE8DA;
-  --teal-dark: #3D2F17;
-  --sleep-block-bg: #F3EEE2;
-  --sleep-block-border: #D9CCB1;
-  --ink: #2B2418;
-  --ink-soft: #6B5E4A;
-  --ink-faint: #A3957D;
-  --ai-purple: oklch(66.6% 0.179 58.318);
-  --ai-tint: oklch(98.7% 0.022 95.277);
+/* ── terminal (Matrix emerald accent) ── */
+:root[data-palette="terminal"] {
+  --color-slate-50: oklch(98% 0.008 155);
+  --color-slate-100: oklch(95.5% 0.014 155);
+  --color-slate-200: oklch(90.5% 0.022 155);
+  --color-slate-300: oklch(83% 0.032 155);
+  --color-slate-400: oklch(66% 0.042 155);
+  --color-slate-500: oklch(52% 0.045 155);
+  --color-slate-600: oklch(41% 0.042 155);
+  --color-slate-700: oklch(33% 0.038 155);
+  --color-slate-800: oklch(24% 0.035 155);
+  --color-slate-900: oklch(18% 0.032 155);
+  --color-slate-950: oklch(11% 0.025 155);
+  --color-indigo-50: oklch(97.5% 0.018 156);
+  --color-indigo-100: oklch(94.2% 0.045 156);
+  --color-indigo-200: oklch(89% 0.088 156);
+  --color-indigo-300: oklch(82% 0.135 157);
+  --color-indigo-400: oklch(75% 0.155 158);
+  --color-indigo-500: oklch(65% 0.155 157);
+  --color-indigo-600: oklch(51% 0.135 155);
+  --color-indigo-700: oklch(43% 0.115 155);
+  --color-indigo-800: oklch(36% 0.095 155);
+  --color-indigo-900: oklch(31% 0.075 155);
+  --color-indigo-950: oklch(22% 0.055 155);
+  --bg: #E6EEE3;
+  --card: #F3F7F1;
+  --card-subtle: #E8F0E5;
+  --line: #8BB89C;
+  --line-subtle: #CBE0D2;
+  --ink: #0D3B22;
+  --ink-soft: #265C3E;
+  --ink-faint: #58826B;
+  --teal-dark: #064E3B;
+  --sleep-block-bg: #E8F0E5;
+  --sleep-block-border: #9CC3AB;
+  --ai-purple: oklch(51% 0.135 155);
+  --ai-tint: oklch(97.5% 0.018 156);
+  --shadow: none;
 }
-:root.dark[data-palette="paper"] {
-  --bg: #1A1712;
-  --card: #24201A;
-  --card-subtle: #1F1B15;
-  --line: #3A3226;
-  --line-subtle: #2B251C;
-  --teal-dark: #FCD34D;
-  --sleep-block-bg: #1F1B15;
-  --sleep-block-border: #3A3226;
-  --ink: #EDE6D8;
-  --ink-soft: #B8AA90;
-  --ink-faint: #7D705B;
-  --ai-purple: oklch(82.8% 0.189 84.429);
-  --ai-tint: #1F1B15;
+:root.dark[data-palette="terminal"] {
+  --bg: #060908;
+  --card: #0B120E;
+  --card-subtle: #080E0B;
+  --line: #1F593B;
+  --line-subtle: #123624;
+  --ink: #D1FAE5;
+  --ink-soft: #6EE7B7;
+  --ink-faint: #3D805D;
+  --teal-dark: #34D399;
+  --sleep-block-bg: #080E0B;
+  --sleep-block-border: #1A4930;
+  --ai-purple: oklch(75% 0.155 158);
+  --ai-tint: #0E1F16;
+  --shadow: 0 0 0 1px rgba(52, 211, 153, 0.16);
+}
+
+/* ── kraft (stationery wax crimson + navy ink) ── */
+:root[data-palette="kraft"] {
+  --color-slate-50: oklch(97.8% 0.008 72);
+  --color-slate-100: oklch(94.8% 0.015 72);
+  --color-slate-200: oklch(89.5% 0.022 70);
+  --color-slate-300: oklch(82% 0.028 68);
+  --color-slate-400: oklch(65% 0.032 65);
+  --color-slate-500: oklch(50% 0.03 65);
+  --color-slate-600: oklch(40% 0.028 65);
+  --color-slate-700: oklch(33% 0.026 65);
+  --color-slate-800: oklch(25% 0.024 65);
+  --color-slate-900: oklch(19% 0.022 65);
+  --color-slate-950: oklch(12% 0.018 65);
+  --color-indigo-50: oklch(97.2% 0.014 25);
+  --color-indigo-100: oklch(93.8% 0.03 25);
+  --color-indigo-200: oklch(88% 0.062 25);
+  --color-indigo-300: oklch(78% 0.115 24);
+  --color-indigo-400: oklch(68% 0.155 24);
+  --color-indigo-500: oklch(56% 0.175 24);
+  --color-indigo-600: oklch(46% 0.155 24);
+  --color-indigo-700: oklch(39% 0.135 24);
+  --color-indigo-800: oklch(33% 0.11 24);
+  --color-indigo-900: oklch(28% 0.09 24);
+  --color-indigo-950: oklch(20% 0.065 24);
+  --bg: #D8C5AA;
+  --card: #EDE1CE;
+  --card-subtle: #E2D2BA;
+  --line: #B59E80;
+  --line-subtle: #CBB79B;
+  --ink: #1B2845;
+  --ink-soft: #43506B;
+  --ink-faint: #736452;
+  --teal-dark: #7C2323;
+  --sleep-block-bg: #E2D2BA;
+  --sleep-block-border: #BBA486;
+  --ai-purple: oklch(46% 0.155 24);
+  --ai-tint: oklch(97.2% 0.014 25);
+  --shadow: 0 4px 12px -4px rgba(45, 30, 15, 0.18), 0 1px 2px rgba(45, 30, 15, 0.09);
+}
+:root.dark[data-palette="kraft"] {
+  --bg: #1A130E;
+  --card: #241C15;
+  --card-subtle: #1F1812;
+  --line: #4B3A2B;
+  --line-subtle: #33271D;
+  --ink: #EBDFCE;
+  --ink-soft: #BFA992;
+  --ink-faint: #84705B;
+  --teal-dark: #FCA5A5;
+  --sleep-block-bg: #1F1812;
+  --sleep-block-border: #3E3024;
+  --ai-purple: oklch(68% 0.155 24);
+  --ai-tint: #261914;
+  --shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(235, 223, 206, 0.05);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * Theme Personalities (v6.0):
- * Each palette now carries its own surface texture, elevation & atmosphere
- * while keeping the 5 tag colors intact.
+ * Theme Personalities (v6.1):
+ * Tailored shadows, surfaces, and animations per theme identity.
+ * Side-flank SVG patterns render via ThemeFlankBackdrop on desktop (lg+).
  * ───────────────────────────────────────────────────────────────────────────── */
 
-/* 1. Ocean — Frosted Glassmorphism */
+/* 0. Classic — Clean Elevated Neutral Shadow */
+:root:not([data-palette]) .bg-\[var\(--card\)\]:not(.rounded-full) {
+  box-shadow: 0 8px 24px -14px rgba(23, 32, 51, 0.14), 0 1px 2px rgba(23, 32, 51, 0.05);
+}
+:root.dark:not([data-palette]) .bg-\[var\(--card\)\]:not(.rounded-full) {
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* 1. Ocean — Frosted Glassmorphism + Sky Shadow */
 :root[data-palette="ocean"] body {
   background-image:
     radial-gradient(900px circle at 12% -6%, rgba(56, 189, 248, 0.2), transparent 55%),
@@ -276,31 +302,18 @@
     radial-gradient(900px circle at 14% -6%, rgba(56, 189, 248, 0.14), transparent 55%),
     radial-gradient(760px circle at 90% 15%, rgba(2, 132, 199, 0.12), transparent 52%);
 }
-:root[data-palette="ocean"] .bg-\[var\(--card\)\] {
+:root[data-palette="ocean"] .bg-\[var\(--card\)\]:not(.rounded-full) {
   background-color: rgba(251, 253, 254, 0.8);
   backdrop-filter: blur(14px) saturate(1.35);
   -webkit-backdrop-filter: blur(14px) saturate(1.35);
   box-shadow: 0 10px 30px -14px rgba(12, 59, 82, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
-:root.dark[data-palette="ocean"] .bg-\[var\(--card\)\] {
+:root.dark[data-palette="ocean"] .bg-\[var\(--card\)\]:not(.rounded-full) {
   background-color: rgba(23, 34, 45, 0.78);
   box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(125, 211, 252, 0.08);
 }
 
-/* 2. Paper — Dot-Grid Warm Notebook */
-:root[data-palette="paper"] body {
-  background-image: radial-gradient(rgba(120, 92, 58, 0.16) 1.15px, transparent 1.15px);
-  background-size: 22px 22px;
-}
-:root.dark[data-palette="paper"] body {
-  background-image: radial-gradient(rgba(252, 211, 77, 0.13) 1.15px, transparent 1.15px);
-  background-size: 22px 22px;
-}
-:root[data-palette="paper"] .bg-\[var\(--card\)\] {
-  box-shadow: 0 3px 12px -4px rgba(61, 47, 23, 0.12), 0 1px 2px rgba(61, 47, 23, 0.06);
-}
-
-/* 3. Forest — Soft Organic Botanical Glow */
+/* 2. Forest — Soft Organic Botanical Glow + Emerald Shadow */
 :root[data-palette="forest"] body {
   background-image:
     radial-gradient(850px circle at 50% -10%, rgba(20, 184, 166, 0.14), transparent 55%),
@@ -312,29 +325,82 @@
     radial-gradient(850px circle at 50% -10%, rgba(45, 212, 191, 0.11), transparent 55%),
     radial-gradient(650px circle at 10% 90%, rgba(16, 185, 129, 0.08), transparent 55%);
 }
-
-/* 4. Sunset — Warm Golden-Peach Horizon */
-:root[data-palette="sunset"] body {
-  background-image:
-    radial-gradient(860px circle at 85% -8%, rgba(251, 146, 60, 0.2), transparent 55%),
-    radial-gradient(700px circle at 10% 85%, rgba(244, 63, 94, 0.08), transparent 55%);
-  background-attachment: fixed;
+:root[data-palette="forest"] .bg-\[var\(--card\)\]:not(.rounded-full) {
+  box-shadow: 0 10px 28px -14px rgba(18, 57, 47, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
-:root.dark[data-palette="sunset"] body {
-  background-image:
-    radial-gradient(860px circle at 85% -8%, rgba(251, 146, 60, 0.14), transparent 55%),
-    radial-gradient(700px circle at 10% 85%, rgba(234, 88, 12, 0.09), transparent 55%);
+:root.dark[data-palette="forest"] .bg-\[var\(--card\)\]:not(.rounded-full) {
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(94, 234, 212, 0.07);
 }
 
-/* 5. Rose — Velvet Editorial Blush */
-:root[data-palette="rose"] body {
-  background-image:
-    radial-gradient(820px circle at 20% -8%, rgba(244, 63, 94, 0.14), transparent 52%),
-    radial-gradient(680px circle at 88% 82%, rgba(236, 72, 153, 0.09), transparent 55%);
-  background-attachment: fixed;
+/* 3. Newsprint — Crisp Editorial Ink + Hard Printed Offset Shadow */
+:root[data-palette="newsprint"] .bg-\[var\(--card\)\]:not(.rounded-full) {
+  border-color: rgba(18, 17, 15, 0.72);
+  border-radius: 3px;
+  box-shadow: 4px 4px 0 rgba(18, 17, 15, 0.85);
 }
-:root.dark[data-palette="rose"] body {
-  background-image:
-    radial-gradient(820px circle at 20% -8%, rgba(251, 113, 133, 0.12), transparent 52%),
-    radial-gradient(680px circle at 88% 82%, rgba(225, 29, 72, 0.09), transparent 55%);
+:root.dark[data-palette="newsprint"] .bg-\[var\(--card\)\]:not(.rounded-full) {
+  border-color: rgba(214, 207, 192, 0.52);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85);
+}
+:root[data-palette="newsprint"]:not([data-font]) .font-brand,
+:root[data-palette="newsprint"]:not([data-font]) h1,
+:root[data-palette="newsprint"]:not([data-font]) h2 {
+  font-family: 'Amiri', var(--app-font), serif;
+}
+
+/* 4. Terminal — Monospace Matrix + Crisp Flat Borders + Dark Scanlines */
+:root[data-palette="terminal"]:not([data-font]) {
+  --app-font: 'JetBrains Mono', 'IBM Plex Sans Arabic', monospace;
+}
+:root[data-palette="terminal"] .bg-\[var\(--card\)\]:not(.rounded-full) {
+  border-color: #1E5C3A;
+  border-radius: 4px;
+  box-shadow: none;
+}
+:root.dark[data-palette="terminal"] body {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(52, 211, 153, 0.025) 0px,
+    rgba(52, 211, 153, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+:root.dark[data-palette="terminal"] .bg-\[var\(--card\)\]:not(.rounded-full) {
+  border-color: #1D5C3D;
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.14), inset 0 1px 0 rgba(52, 211, 153, 0.05);
+}
+
+/* 5. Kraft — Warm Stationery Cardstock Lift Shadow */
+:root[data-palette="kraft"] .bg-\[var\(--card\)\]:not(.rounded-full) {
+  border-radius: 6px;
+  box-shadow: 0 4px 12px -4px rgba(45, 30, 15, 0.18), 0 1px 2px rgba(45, 30, 15, 0.09);
+}
+:root.dark[data-palette="kraft"] .bg-\[var\(--card\)\]:not(.rounded-full) {
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(235, 223, 206, 0.05);
+}
+
+/* Slow compositor-only vertical drift for Terminal Matrix side flanks */
+@keyframes timelogMatrixDrift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 440px, 0);
+  }
+}
+
+.timelog-matrix-drift {
+  top: -440px;
+  height: calc(100% + 440px);
+  animation: timelogMatrixDrift 28s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timelog-matrix-drift {
+    animation: none !important;
+    top: 0 !important;
+    height: 100% !important;
+  }
 }

@@ -1,6 +1,5 @@
 import React from 'react';
-import { Calendar, Check, Cloud, MessageCircle, RefreshCw, Share2 } from 'lucide-react';
-import { buildWhatsAppShareUrl } from '../../utils/shareApp';
+import { Calendar, Check, Cloud, RefreshCw } from 'lucide-react';
 import { SettingsSwitch } from './SettingsSwitch';
 
 interface SyncAndLinksRowsProps {
@@ -16,14 +15,12 @@ interface SyncAndLinksRowsProps {
   onConnectGCal: () => void;
   onDisconnectGCal?: () => void;
   onToggleCalSync: (enabled: boolean) => void;
-  shareFeedback: 'shared' | 'copied' | null;
-  onShareApp: () => void;
   lang: 'ar' | 'en';
 }
 
 /**
  * Direct fragment children of `.settings-flat`:
- * Full Cloud Sync, Google Calendar Sync, and Share App.
+ * Full Cloud Sync and Google Calendar Sync.
  */
 export const SyncAndLinksRows: React.FC<SyncAndLinksRowsProps> = ({
   isUserLoggedIn,
@@ -38,8 +35,6 @@ export const SyncAndLinksRows: React.FC<SyncAndLinksRowsProps> = ({
   onConnectGCal,
   onDisconnectGCal,
   onToggleCalSync,
-  shareFeedback,
-  onShareApp,
   lang
 }) => {
   return (
@@ -184,56 +179,6 @@ export const SyncAndLinksRows: React.FC<SyncAndLinksRowsProps> = ({
             onChange={(next) => onToggleCalSync(next)}
             title={lang === 'ar' ? 'مزامنة أحداث التقويم' : 'Sync Calendar Events'}
           />
-        </div>
-      </div>
-
-      {/* Share App Card */}
-      <div className="bg-[var(--bg)] border border-[var(--line)] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-xs sm:col-span-2">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 shrink-0">
-            <Share2 className="w-4 h-4" />
-          </div>
-          <div>
-            <h4 className="font-bold text-xs text-[var(--ink)] block">
-              {lang === 'ar' ? 'شارك التطبيق مع أصدقائك' : 'Share Time Log'}
-            </h4>
-            <span className="text-[11px] text-[var(--ink-soft)]">
-              {lang === 'ar'
-                ? 'انسخ رسالة جاهزة أو أرسلها مباشرة في واتساب'
-                : 'Copy a ready message or send directly on WhatsApp'}
-            </span>
-          </div>
-        </div>
-        <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-          <a
-            href={buildWhatsAppShareUrl(lang)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs cursor-pointer transition-all shadow-xs whitespace-nowrap inline-flex items-center gap-1"
-          >
-            <MessageCircle className="w-3.5 h-3.5" />
-            <span>{lang === 'ar' ? 'واتساب' : 'WhatsApp'}</span>
-          </a>
-          <button
-            type="button"
-            onClick={onShareApp}
-            className="px-3 py-1.5 rounded-lg bg-[var(--card)] hover:bg-indigo-600 hover:text-white border border-[var(--line)] hover:border-indigo-600 text-[var(--ink)] font-semibold text-xs cursor-pointer transition-all shadow-xs whitespace-nowrap inline-flex items-center gap-1"
-          >
-            {shareFeedback ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
-            <span>
-              {shareFeedback === 'copied'
-                ? lang === 'ar'
-                  ? 'تم النسخ ✓'
-                  : 'Copied ✓'
-                : shareFeedback === 'shared'
-                  ? lang === 'ar'
-                    ? 'تمت المشاركة ✓'
-                    : 'Shared ✓'
-                  : lang === 'ar'
-                    ? 'مشاركة'
-                    : 'Share'}
-            </span>
-          </button>
         </div>
       </div>
     </>

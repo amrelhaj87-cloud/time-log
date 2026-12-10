@@ -5,12 +5,20 @@ import {
   FONT_FAMILIES,
   THEME_PALETTES,
   isFontFamily,
-  isThemePalette
+  isThemePalette,
+  normalizeThemePalette
 } from './themes';
 
 describe('themes & fonts definitions', () => {
   it('defines 6 themes each with bilingual label and styleTag', () => {
-    expect(THEME_PALETTES).toHaveLength(6);
+    expect(THEME_PALETTES.map((p) => p.id)).toEqual([
+      'classic',
+      'ocean',
+      'forest',
+      'newsprint',
+      'terminal',
+      'kraft'
+    ]);
     for (const p of THEME_PALETTES) {
       expect(p.label.ar.length).toBeGreaterThan(0);
       expect(p.label.en.length).toBeGreaterThan(0);
@@ -20,6 +28,15 @@ describe('themes & fonts definitions', () => {
     }
     expect(DEFAULT_THEME_PALETTE).toBe('classic');
     expect(isThemePalette('unknown')).toBe(false);
+  });
+
+  it('normalizes legacy v6.0 palette IDs safely', () => {
+    expect(normalizeThemePalette('paper')).toBe('kraft');
+    expect(normalizeThemePalette('sunset')).toBe('classic');
+    expect(normalizeThemePalette('rose')).toBe('classic');
+    expect(normalizeThemePalette('terminal')).toBe('terminal');
+    expect(normalizeThemePalette('invalid')).toBeNull();
+    expect(normalizeThemePalette(null)).toBeNull();
   });
 
   it('defines 4 selectable font families and validates IDs', () => {

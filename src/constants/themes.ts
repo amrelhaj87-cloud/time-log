@@ -34,25 +34,25 @@ export const THEME_PALETTES: ThemePaletteDefinition[] = [
     metaColor: '#0D9488'
   },
   {
-    id: 'sunset',
-    label: { ar: 'غروب', en: 'Sunset' },
-    styleTag: { ar: 'دافئ', en: 'Warm' },
-    swatch: { accent: '#EA580C', light: '#FBF3EC', dark: '#241B16' },
-    metaColor: '#EA580C'
+    id: 'newsprint',
+    label: { ar: 'جريدة', en: 'Newsprint' },
+    styleTag: { ar: 'مطبوع', en: 'Editorial' },
+    swatch: { accent: '#B91C1C', light: '#F4F1EA', dark: '#171613' },
+    metaColor: '#B91C1C'
   },
   {
-    id: 'rose',
-    label: { ar: 'وردي', en: 'Rose' },
-    styleTag: { ar: 'مخملي', en: 'Velvet' },
-    swatch: { accent: '#E11D48', light: '#F9F0F3', dark: '#24181E' },
-    metaColor: '#E11D48'
+    id: 'terminal',
+    label: { ar: 'طرفية', en: 'Terminal' },
+    styleTag: { ar: 'ماتركس', en: 'Matrix' },
+    swatch: { accent: '#10B981', light: '#F1F5EF', dark: '#080C0A' },
+    metaColor: '#0D5C32'
   },
   {
-    id: 'paper',
-    label: { ar: 'ورقي', en: 'Paper' },
-    styleTag: { ar: 'دفتر', en: 'Notebook' },
-    swatch: { accent: '#D97706', light: '#F4EFE4', dark: '#24201A' },
-    metaColor: '#B45309'
+    id: 'kraft',
+    label: { ar: 'كرافت', en: 'Kraft' },
+    styleTag: { ar: 'قرطاسية', en: 'Stationery' },
+    swatch: { accent: '#9B2C2C', light: '#E5D5BE', dark: '#231B14' },
+    metaColor: '#9B2C2C'
   }
 ];
 
@@ -60,6 +60,14 @@ export const DEFAULT_THEME_PALETTE: ThemePalette = 'classic';
 
 export function isThemePalette(value: unknown): value is ThemePalette {
   return typeof value === 'string' && THEME_PALETTES.some((p) => p.id === value);
+}
+
+/** Maps legacy v6.0 palette IDs (`paper`, `sunset`, `rose`) to current equivalents. */
+export function normalizeThemePalette(value: unknown): ThemePalette | null {
+  if (isThemePalette(value)) return value;
+  if (value === 'paper') return 'kraft';
+  if (value === 'sunset' || value === 'rose') return 'classic';
+  return null;
 }
 
 export interface FontFamilyDefinition {

@@ -6,7 +6,7 @@ import {
   DEFAULT_THEME_PALETTE,
   THEME_PALETTES,
   isFontFamily,
-  isThemePalette
+  normalizeThemePalette
 } from '../constants/themes';
 
 /**
@@ -87,14 +87,20 @@ export function useTheme(currentUser: { uid: string } | null) {
   // Color theme (palette) — independent of light/dark mode.
   const [themePalette, setThemePaletteState] = useState<ThemePalette>(() => {
     const saved = localStorage.getItem('themePalette');
-    return isThemePalette(saved) ? saved : DEFAULT_THEME_PALETTE;
+    const normalized = normalizeThemePalette(saved);
+    if (normalized) {
+      if (normalized !== saved) localStorage.setItem('themePalette', normalized);
+      return normalized;
+    }
+    return DEFAULT_THEME_PALETTE;
   });
 
-  /** Sets the palette from any source (Firestore, backup); ignores unknown values. */
+  /** Sets the palette from any source (Firestore, backup); normalizes legacy IDs and ignores unknown values. */
   const setThemePalette = useCallback((palette: unknown) => {
-    if (!isThemePalette(palette)) return;
-    setThemePaletteState(palette);
-    localStorage.setItem('themePalette', palette);
+    const normalized = normalizeThemePalette(palette);
+    if (!normalized) return;
+    setThemePaletteState(normalized);
+    localStorage.setItem('themePalette', normalized);
   }, []);
 
   const handleChangeThemePalette = useCallback(

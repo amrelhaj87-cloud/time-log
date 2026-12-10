@@ -15,6 +15,7 @@
 
 import { WeekData, TodoItem, SleepSettings, AgeDisplayOpt, WeekStartDay, ThemeMode, ThemePalette, FontFamilyId, TagTargets } from '../types';
 import { DEFAULT_TAG_TARGETS } from '../constants/config';
+import { DEFAULT_THEME_PALETTE, normalizeThemePalette } from '../constants/themes';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -129,7 +130,7 @@ export function gatherFullBackup(uid: string | null, appVersion: string): FullBa
     sleepExceptionDays,
     weekStartDay: (localStorage.getItem('weekStartDay') as WeekStartDay) || 'saturday',
     themeMode: (localStorage.getItem('themeMode') as ThemeMode) || 'light',
-    themePalette: (localStorage.getItem('themePalette') as ThemePalette) || 'classic',
+    themePalette: normalizeThemePalette(localStorage.getItem('themePalette')) || DEFAULT_THEME_PALETTE,
     fontFamily: (localStorage.getItem('fontFamily') as FontFamilyId) || 'cairo',
     lang: (localStorage.getItem('lang') as 'ar' | 'en') || 'ar',
     birthDate: localStorage.getItem('userBirthDate') || '',
@@ -239,7 +240,8 @@ export function restoreFullBackup(data: FullBackup, callbacks: RestoreCallbacks)
   if (p.sleepExceptionDays) localStorage.setItem('sleepExceptionDays', JSON.stringify(p.sleepExceptionDays));
   localStorage.setItem('weekStartDay', p.weekStartDay || 'saturday');
   localStorage.setItem('themeMode', p.themeMode || 'light');
-  if (p.themePalette) localStorage.setItem('themePalette', p.themePalette);
+  const normalizedPalette = normalizeThemePalette(p.themePalette);
+  if (normalizedPalette) localStorage.setItem('themePalette', normalizedPalette);
   if (p.fontFamily) localStorage.setItem('fontFamily', p.fontFamily);
   localStorage.setItem('lang', p.lang || 'ar');
   if (p.birthDate) localStorage.setItem('userBirthDate', p.birthDate);
