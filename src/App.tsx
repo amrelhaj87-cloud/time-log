@@ -134,7 +134,10 @@ export default function App() {
     handleChangeThemeMode,
     themePalette,
     setThemePalette,
-    handleChangeThemePalette
+    handleChangeThemePalette,
+    fontFamily,
+    setFontFamily,
+    handleChangeFontFamily
   } = useTheme(currentUser);
 
   // 4. Sleep Window State (extracted to useSleepWindow).
@@ -316,6 +319,7 @@ export default function App() {
               setAgeDisplayOpt,
               setThemeMode,
               setThemePalette,
+              setFontFamily,
               setIsDetailedView,
               setDevToolsEnabled,
               setShowAgeBadge,
@@ -986,7 +990,7 @@ export default function App() {
 
 
   return (
-    <div className="max-w-4xl mx-auto px-3 py-3 md:py-6 pb-20 select-text">
+    <div className="max-w-4xl mx-auto px-3 py-3 md:py-5 pb-4 md:pb-6 select-text">
       {/* Birthday Reminder Banner */}
       {bdayBannerText && (
         <div className="bday-banner bg-gradient-to-r from-[var(--amber-tint)] to-amber-100 border border-[var(--amber)] text-[var(--teal-dark)] rounded-2xl py-2 px-4 text-xs font-black text-center mb-3 shadow-sm">
@@ -1233,6 +1237,8 @@ export default function App() {
         onChangeThemeMode={handleChangeThemeMode}
         themePalette={themePalette}
         onChangeThemePalette={handleChangeThemePalette}
+        fontFamily={fontFamily}
+        onChangeFontFamily={handleChangeFontFamily}
         lang={lang}
         onToggleLang={() => {
           const next = lang === 'ar' ? 'en' : 'ar';
@@ -1320,6 +1326,7 @@ export default function App() {
               if (prefs.weekStartDay) setWeekStartDay(prefs.weekStartDay);
               if (prefs.themeMode) setThemeMode(prefs.themeMode);
               if (prefs.themePalette) setThemePalette(prefs.themePalette);
+              if (prefs.fontFamily) setFontFamily(prefs.fontFamily);
               if (prefs.lang) setLang(prefs.lang);
               if (prefs.birthDate) setUserBirthDate(prefs.birthDate);
               if (prefs.ageDisplayOpt) setAgeDisplayOpt(prefs.ageDisplayOpt);

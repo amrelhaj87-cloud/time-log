@@ -117,7 +117,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
     'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-indigo-200/80 dark:border-indigo-800/60 bg-[var(--card)] text-[var(--ink)] hover:border-indigo-400 dark:hover:border-indigo-500 transition-all shadow-2xs cursor-pointer active:scale-95';
 
   return (
-    <footer className="mt-1.5 mb-4 no-print select-none rounded-2xl border border-[var(--line)] shadow-2xs">
+    <footer className="mt-1.5 mb-0 no-print select-none rounded-2xl border border-[var(--line)] shadow-2xs">
       {/* Top theme-aware action band (#57) */}
       <div className="bg-indigo-50/90 dark:bg-indigo-950/35 px-3 sm:px-5 py-3 text-center rounded-t-2xl">
         <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
@@ -235,13 +235,18 @@ export const AppFooter: React.FC<AppFooterProps> = ({
       </div>
 
       {/* Bottom minimalist strip */}
-      <div className="bg-[var(--card)] border-t border-[var(--line)] px-4 py-3 text-center flex flex-col items-center justify-center gap-1.5 text-[11px] text-[var(--ink-soft)] rounded-b-2xl">
-        <p className="text-[11px] text-[var(--ink-faint)] leading-relaxed">{STRINGS[lang].footer}</p>
+      <div className="bg-[var(--card)] border-t border-[var(--line)] px-4 py-2.5 text-center flex flex-col items-center justify-center gap-1.5 text-[11px] text-[var(--ink-soft)] rounded-b-2xl">
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <p className="text-[11px] text-[var(--ink-faint)] leading-relaxed">{STRINGS[lang].footer}</p>
+          <span className="bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 font-mono px-2 py-0.5 rounded-md text-[10px] font-bold shadow-2xs">
+            {APP_VERSION}
+          </span>
+        </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-[var(--ink-soft)] pt-0.5">
-          <span>© 2026 zerocold</span>
-          <span aria-hidden="true" className="text-[var(--line)]">·</span>
+        <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] text-[var(--ink-soft)] pt-0.5">
           <span>{lang === 'ar' ? 'مفتوح المصدر (MIT)' : 'Open source (MIT)'}</span>
+          <span aria-hidden="true" className="text-[var(--line)]">·</span>
+          <span className="font-semibold text-[var(--ink)]">© 2026 zerocold</span>
           <span aria-hidden="true" className="text-[var(--line)]">·</span>
           <a
             href="/privacy/"
@@ -251,9 +256,6 @@ export const AppFooter: React.FC<AppFooterProps> = ({
           >
             {lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy'}
           </a>
-          <span className="bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-400 font-mono px-2 py-0.5 rounded-md text-[10px] font-semibold shadow-2xs">
-            {APP_VERSION}
-          </span>
         </div>
       </div>
     </footer>

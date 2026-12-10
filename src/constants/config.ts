@@ -1,6 +1,6 @@
 import { TagCode, TagDefinition, PeriodDefinition, TagTargets } from '../types';
 
-export const APP_VERSION = 'v5.6';
+export const APP_VERSION = 'v6.0';
 
 export const DEFAULT_TAG_TARGETS: TagTargets = {
   E: 6,

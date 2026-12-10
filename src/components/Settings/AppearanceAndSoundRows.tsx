@@ -1,8 +1,8 @@
 import React from 'react';
-import { Globe, Laptop, Moon, Sun, Volume2 } from 'lucide-react';
+import { Globe, Laptop, Moon, Sun, Type, Volume2 } from 'lucide-react';
 import { STRINGS } from '../../constants/config';
-import { THEME_PALETTES } from '../../constants/themes';
-import { ThemeMode, ThemePalette } from '../../types';
+import { DEFAULT_FONT_FAMILY, FONT_FAMILIES, THEME_PALETTES } from '../../constants/themes';
+import { FontFamilyId, ThemeMode, ThemePalette } from '../../types';
 import { soundManager } from '../../utils/soundEffects';
 import { SettingsSwitch } from './SettingsSwitch';
 
@@ -12,6 +12,8 @@ interface AppearanceAndSoundRowsProps {
   onChangeThemeMode?: (mode: ThemeMode) => void;
   themePalette: ThemePalette;
   onChangeThemePalette?: (palette: ThemePalette) => void;
+  fontFamily?: FontFamilyId;
+  onChangeFontFamily?: (font: FontFamilyId) => void;
   soundEnabled: boolean;
   onChangeSoundEnabled: (enabled: boolean) => void;
   lang: 'ar' | 'en';
@@ -28,6 +30,8 @@ export const AppearanceAndSoundRows: React.FC<AppearanceAndSoundRowsProps> = ({
   onChangeThemeMode,
   themePalette,
   onChangeThemePalette,
+  fontFamily = DEFAULT_FONT_FAMILY,
+  onChangeFontFamily,
   soundEnabled,
   onChangeSoundEnabled,
   lang,
@@ -118,16 +122,16 @@ export const AppearanceAndSoundRows: React.FC<AppearanceAndSoundRowsProps> = ({
           </button>
         </div>
 
-        {/* Color theme (palette) picker */}
+        {/* Color + personality theme picker */}
         {onChangeThemePalette && (
           <div className="flex flex-col gap-1.5 pt-1">
             <span className="font-bold text-xs text-[var(--ink)]">
-              {lang === 'ar' ? 'لون الثيم' : 'Color theme'}
+              {lang === 'ar' ? 'الثيم والملمس' : 'Theme & style'}
             </span>
             <div
               role="radiogroup"
-              aria-label={lang === 'ar' ? 'لون الثيم' : 'Color theme'}
-              className="grid grid-cols-3 sm:grid-cols-6 gap-1.5"
+              aria-label={lang === 'ar' ? 'الثيم والملمس' : 'Theme & style'}
+              className="grid grid-cols-2 sm:grid-cols-3 gap-1.5"
             >
               {THEME_PALETTES.map((p) => {
                 const active = themePalette === p.id;
@@ -138,30 +142,80 @@ export const AppearanceAndSoundRows: React.FC<AppearanceAndSoundRowsProps> = ({
                     role="radio"
                     aria-checked={active}
                     onClick={() => onChangeThemePalette(p.id)}
-                    title={p.label[lang]}
-                    className={`flex flex-col items-center gap-1 rounded-xl border p-1.5 cursor-pointer transition-all select-none ${
+                    title={`${p.label[lang]} · ${p.styleTag[lang]}`}
+                    className={`flex items-center gap-2 rounded-xl border p-2 cursor-pointer transition-all select-none text-start ${
                       active
                         ? 'border-indigo-600 ring-2 ring-indigo-500/30 bg-[var(--card)]'
                         : 'border-[var(--line)] bg-[var(--card)] hover:border-[var(--ink-faint)]'
                     }`}
                   >
                     <span
-                      className="relative w-full h-7 rounded-lg border border-black/10 overflow-hidden"
+                      className="relative w-7 h-7 rounded-lg border border-black/10 overflow-hidden shrink-0"
                       style={{
                         background: `linear-gradient(135deg, ${p.swatch.light} 0 50%, ${p.swatch.dark} 50% 100%)`
                       }}
                     >
                       <span
-                        className="absolute inset-0 m-auto w-3.5 h-3.5 rounded-full ring-2 ring-white/80"
+                        className="absolute inset-0 m-auto w-3 h-3 rounded-full ring-2 ring-white/85"
                         style={{ background: p.swatch.accent }}
                       />
                     </span>
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className={`block text-[11px] leading-tight truncate ${
+                          active ? 'font-bold text-[var(--ink)]' : 'font-semibold text-[var(--ink-soft)]'
+                        }`}
+                      >
+                        {p.label[lang]}
+                      </span>
+                      <span className="block text-[9.5px] text-[var(--ink-faint)] leading-tight truncate mt-0.5">
+                        {p.styleTag[lang]}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Font family selector (4 choices) */}
+        {onChangeFontFamily && (
+          <div className="flex flex-col gap-1.5 pt-1">
+            <span className="font-bold text-xs text-[var(--ink)] flex items-center gap-1.5">
+              <Type className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <span>{lang === 'ar' ? 'نوع الخط' : 'Font style'}</span>
+            </span>
+            <div
+              role="radiogroup"
+              aria-label={lang === 'ar' ? 'نوع الخط' : 'Font style'}
+              className="grid grid-cols-2 gap-1.5"
+            >
+              {FONT_FAMILIES.map((f) => {
+                const active = fontFamily === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => onChangeFontFamily(f.id)}
+                    style={{ fontFamily: f.stack }}
+                    className={`rounded-xl border px-2.5 py-2 text-start cursor-pointer transition-all select-none ${
+                      active
+                        ? 'border-indigo-600 ring-2 ring-indigo-500/30 bg-[var(--card)]'
+                        : 'border-[var(--line)] bg-[var(--card)] hover:border-[var(--ink-faint)]'
+                    }`}
+                  >
                     <span
-                      className={`text-[11px] leading-none ${
-                        active ? 'font-bold text-[var(--ink)]' : 'text-[var(--ink-soft)]'
+                      className={`block text-[11px] leading-tight truncate ${
+                        active ? 'font-bold text-[var(--ink)]' : 'font-semibold text-[var(--ink-soft)]'
                       }`}
                     >
-                      {p.label[lang]}
+                      {f.label[lang]}
+                    </span>
+                    <span className="block text-[9.5px] text-[var(--ink-faint)] leading-tight truncate mt-0.5">
+                      {f.sublabel[lang]}
                     </span>
                   </button>
                 );

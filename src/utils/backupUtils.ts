@@ -13,7 +13,7 @@
  *   4. Bump CURRENT_SCHEMA_VERSION and add a migration block in `migrateBackupIfNeeded()`.
  */
 
-import { WeekData, TodoItem, SleepSettings, AgeDisplayOpt, WeekStartDay, ThemeMode, ThemePalette, TagTargets } from '../types';
+import { WeekData, TodoItem, SleepSettings, AgeDisplayOpt, WeekStartDay, ThemeMode, ThemePalette, FontFamilyId, TagTargets } from '../types';
 import { DEFAULT_TAG_TARGETS } from '../constants/config';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -30,6 +30,8 @@ export interface BackupPreferences {
   themeMode: ThemeMode;
   /** Added in v5.1; absent in older backups. */
   themePalette?: ThemePalette;
+  /** Added in v6.0; absent in older backups. */
+  fontFamily?: FontFamilyId;
   lang: 'ar' | 'en';
   birthDate: string;
   ageDisplayOpt: AgeDisplayOpt;
@@ -128,6 +130,7 @@ export function gatherFullBackup(uid: string | null, appVersion: string): FullBa
     weekStartDay: (localStorage.getItem('weekStartDay') as WeekStartDay) || 'saturday',
     themeMode: (localStorage.getItem('themeMode') as ThemeMode) || 'light',
     themePalette: (localStorage.getItem('themePalette') as ThemePalette) || 'classic',
+    fontFamily: (localStorage.getItem('fontFamily') as FontFamilyId) || 'cairo',
     lang: (localStorage.getItem('lang') as 'ar' | 'en') || 'ar',
     birthDate: localStorage.getItem('userBirthDate') || '',
     ageDisplayOpt: (localStorage.getItem('ageDisplayOpt') as AgeDisplayOpt) || 'none',
@@ -237,6 +240,7 @@ export function restoreFullBackup(data: FullBackup, callbacks: RestoreCallbacks)
   localStorage.setItem('weekStartDay', p.weekStartDay || 'saturday');
   localStorage.setItem('themeMode', p.themeMode || 'light');
   if (p.themePalette) localStorage.setItem('themePalette', p.themePalette);
+  if (p.fontFamily) localStorage.setItem('fontFamily', p.fontFamily);
   localStorage.setItem('lang', p.lang || 'ar');
   if (p.birthDate) localStorage.setItem('userBirthDate', p.birthDate);
   localStorage.setItem('ageDisplayOpt', p.ageDisplayOpt || 'none');

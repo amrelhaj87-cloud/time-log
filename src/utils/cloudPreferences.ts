@@ -7,6 +7,7 @@ export interface CloudPrefSetters {
   setAgeDisplayOpt: (v: AgeDisplayOpt) => void;
   setThemeMode: (v: ThemeMode) => void;
   setThemePalette: (v: unknown) => void;
+  setFontFamily?: (v: unknown) => void;
   setIsDetailedView: (v: boolean) => void;
   setDevToolsEnabled: (v: boolean) => void;
   setShowAgeBadge: (v: boolean) => void;
@@ -46,6 +47,7 @@ export function applyCloudPreferences(data: Record<string, unknown>, set: CloudP
     localStorage.setItem('themeMode', data.themeMode as string);
   }
   if (data.themePalette) set.setThemePalette(data.themePalette);
+  if (data.fontFamily && set.setFontFamily) set.setFontFamily(data.fontFamily);
   if (has('isDetailedView')) mirrorBool('isDetailedView', set.setIsDetailedView);
   if (has('devToolsEnabled')) set.setDevToolsEnabled(bool('devToolsEnabled'));
   if (has('showAgeBadge')) set.setShowAgeBadge(bool('showAgeBadge'));

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Settings, X } from 'lucide-react';
 import {
   AgeDisplayOpt,
+  FontFamilyId,
   SleepSettings,
   TagTargets,
   ThemeMode,
@@ -9,6 +10,7 @@ import {
   WeekStartDay
 } from '../../types';
 import { APP_VERSION, DEFAULT_TAG_TARGETS } from '../../constants/config';
+import { DEFAULT_FONT_FAMILY } from '../../constants/themes';
 import { soundManager } from '../../utils/soundEffects';
 import { shareOrCopyApp } from '../../utils/shareApp';
 import { DeleteDataSection } from '../DeleteDataSection';
@@ -71,6 +73,8 @@ interface SettingsModalProps {
   onChangeThemeMode?: (mode: ThemeMode) => void;
   themePalette?: ThemePalette;
   onChangeThemePalette?: (palette: ThemePalette) => void;
+  fontFamily?: FontFamilyId;
+  onChangeFontFamily?: (font: FontFamilyId) => void;
   lang: 'ar' | 'en';
   onToggleLang: () => void;
 }
@@ -125,6 +129,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onChangeThemeMode,
   themePalette = 'classic',
   onChangeThemePalette,
+  fontFamily = DEFAULT_FONT_FAMILY,
+  onChangeFontFamily,
   lang,
   onToggleLang
 }) => {
@@ -165,7 +171,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
-      <div className="bg-[var(--card)] border border-[var(--line)] rounded-2xl w-full max-w-2xl max-h-[92vh] shadow-2xl flex flex-col overflow-hidden relative animate-in zoom-in-95 duration-150">
+      <div className="bg-[var(--card)] border border-[var(--line)] rounded-2xl w-full max-w-4xl max-h-[92vh] shadow-2xl flex flex-col overflow-hidden relative animate-in zoom-in-95 duration-150">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--line)] bg-[var(--card)] shrink-0 z-10">
           <div className="flex items-center gap-2.5 font-bold text-lg text-[var(--ink)]">
@@ -183,79 +189,96 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
         </div>
 
-        {/* Modal Scrollable Content */}
+        {/* Modal Scrollable Content — 2 independent vertical columns on md+, 1 stack on mobile */}
         <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-5">
-          {/* Flat settings rows (each subcomponent renders a Fragment so every row stays a direct child of .settings-flat) */}
-          <div className="settings-flat">
-            <AppearanceAndSoundRows
-              themeMode={themeMode}
-              isDarkEffective={isDarkEffective}
-              onChangeThemeMode={onChangeThemeMode}
-              themePalette={themePalette}
-              onChangeThemePalette={onChangeThemePalette}
-              soundEnabled={soundEnabled}
-              onChangeSoundEnabled={setSoundEnabled}
-              lang={lang}
-              onToggleLang={onToggleLang}
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-7 items-start">
+            {/* Left/First Column: Appearance, Fonts, Sound & Schedule */}
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-faint)] px-1 pb-1.5 border-b border-[var(--line)]">
+                {lang === 'ar' ? 'المظهر والخط والجدول' : 'Appearance, Font & Schedule'}
+              </div>
+              <div className="settings-flat">
+                <AppearanceAndSoundRows
+                  themeMode={themeMode}
+                  isDarkEffective={isDarkEffective}
+                  onChangeThemeMode={onChangeThemeMode}
+                  themePalette={themePalette}
+                  onChangeThemePalette={onChangeThemePalette}
+                  fontFamily={fontFamily}
+                  onChangeFontFamily={onChangeFontFamily}
+                  soundEnabled={soundEnabled}
+                  onChangeSoundEnabled={setSoundEnabled}
+                  lang={lang}
+                  onToggleLang={onToggleLang}
+                />
 
-            <DisplayAndMindfulRows
-              isDetailedView={isDetailedView}
-              onToggleDetailedView={onToggleDetailedView}
-              showFocusModeButton={showFocusModeButton}
-              onToggleShowFocusModeButton={onToggleShowFocusModeButton}
-              showGoldenGoal={showGoldenGoal}
-              onToggleShowGoldenGoal={onToggleShowGoldenGoal}
-              showPriorityMatrix={showPriorityMatrix}
-              onToggleShowPriorityMatrix={onToggleShowPriorityMatrix}
-              showTodoInbox={showTodoInbox}
-              onToggleShowTodoInbox={onToggleShowTodoInbox}
-              onToggleAllPlanningSuite={onToggleAllPlanningSuite}
-              morningNudgeEnabled={morningNudgeEnabled}
-              onToggleMorningNudge={onToggleMorningNudge}
-              eveningWrapUpEnabled={eveningWrapUpEnabled}
-              onToggleEveningWrapUp={onToggleEveningWrapUp}
-              tagTargets={tagTargets}
-              onChangeTagTargets={onChangeTagTargets}
-              showStreakBadge={showStreakBadge}
-              onToggleStreakBadge={onToggleStreakBadge}
-              devToolsEnabled={devToolsEnabled}
-              onToggleDevTools={onToggleDevTools}
-              lang={lang}
-            />
+                <ScheduleAndAgeRows
+                  weekStartDay={weekStartDay}
+                  onChangeWeekStartDay={onChangeWeekStartDay}
+                  sleepSettings={sleepSettings}
+                  onChangeSleepSettings={onChangeSleepSettings}
+                  showAgeBadge={showAgeBadge}
+                  onToggleAgeBadge={onToggleAgeBadge}
+                  birthDateInput={birthDateInput}
+                  onChangeBirthDateInput={setBirthDateInput}
+                  ageOptInput={ageOptInput}
+                  onChangeAgeOptInput={setAgeOptInput}
+                  onSaveAge={onSaveAge}
+                  lang={lang}
+                />
+              </div>
+            </div>
 
-            <ScheduleAndAgeRows
-              weekStartDay={weekStartDay}
-              onChangeWeekStartDay={onChangeWeekStartDay}
-              sleepSettings={sleepSettings}
-              onChangeSleepSettings={onChangeSleepSettings}
-              showAgeBadge={showAgeBadge}
-              onToggleAgeBadge={onToggleAgeBadge}
-              birthDateInput={birthDateInput}
-              onChangeBirthDateInput={setBirthDateInput}
-              ageOptInput={ageOptInput}
-              onChangeAgeOptInput={setAgeOptInput}
-              onSaveAge={onSaveAge}
-              lang={lang}
-            />
+            {/* Right/Second Column: Display Features, Targets & Cloud Sync */}
+            <div className="min-w-0 md:border-s md:border-[var(--line)] md:ps-7">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-faint)] px-1 pb-1.5 border-b border-[var(--line)]">
+                {lang === 'ar' ? 'العرض والميزات والمزامنة' : 'Display, Features & Sync'}
+              </div>
+              <div className="settings-flat">
+                <DisplayAndMindfulRows
+                  isDetailedView={isDetailedView}
+                  onToggleDetailedView={onToggleDetailedView}
+                  showFocusModeButton={showFocusModeButton}
+                  onToggleShowFocusModeButton={onToggleShowFocusModeButton}
+                  showGoldenGoal={showGoldenGoal}
+                  onToggleShowGoldenGoal={onToggleShowGoldenGoal}
+                  showPriorityMatrix={showPriorityMatrix}
+                  onToggleShowPriorityMatrix={onToggleShowPriorityMatrix}
+                  showTodoInbox={showTodoInbox}
+                  onToggleShowTodoInbox={onToggleShowTodoInbox}
+                  onToggleAllPlanningSuite={onToggleAllPlanningSuite}
+                  morningNudgeEnabled={morningNudgeEnabled}
+                  onToggleMorningNudge={onToggleMorningNudge}
+                  eveningWrapUpEnabled={eveningWrapUpEnabled}
+                  onToggleEveningWrapUp={onToggleEveningWrapUp}
+                  tagTargets={tagTargets}
+                  onChangeTagTargets={onChangeTagTargets}
+                  showStreakBadge={showStreakBadge}
+                  onToggleStreakBadge={onToggleStreakBadge}
+                  devToolsEnabled={devToolsEnabled}
+                  onToggleDevTools={onToggleDevTools}
+                  lang={lang}
+                />
 
-            <SyncAndLinksRows
-              isUserLoggedIn={isUserLoggedIn}
-              autoCloudSync={autoCloudSync}
-              onToggleAutoCloudSync={onToggleAutoCloudSync}
-              isSyncingAllWeeks={isSyncingAllWeeks}
-              onTriggerManualCloudSync={handleTriggerManualCloudSync}
-              syncResultMsg={syncResultMsg}
-              isCalSyncConnected={isCalSyncConnected}
-              currentUserEmail={currentUserEmail}
-              calSyncEnabled={calSyncEnabled}
-              onConnectGCal={onConnectGCal}
-              onDisconnectGCal={onDisconnectGCal}
-              onToggleCalSync={onToggleCalSync}
-              shareFeedback={shareFeedback}
-              onShareApp={handleShareApp}
-              lang={lang}
-            />
+                <SyncAndLinksRows
+                  isUserLoggedIn={isUserLoggedIn}
+                  autoCloudSync={autoCloudSync}
+                  onToggleAutoCloudSync={onToggleAutoCloudSync}
+                  isSyncingAllWeeks={isSyncingAllWeeks}
+                  onTriggerManualCloudSync={handleTriggerManualCloudSync}
+                  syncResultMsg={syncResultMsg}
+                  isCalSyncConnected={isCalSyncConnected}
+                  currentUserEmail={currentUserEmail}
+                  calSyncEnabled={calSyncEnabled}
+                  onConnectGCal={onConnectGCal}
+                  onDisconnectGCal={onDisconnectGCal}
+                  onToggleCalSync={onToggleCalSync}
+                  shareFeedback={shareFeedback}
+                  onShareApp={handleShareApp}
+                  lang={lang}
+                />
+              </div>
+            </div>
           </div>
 
           {/* Delete account / local data (privacy policy §6) */}

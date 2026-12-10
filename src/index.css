@@ -32,6 +32,19 @@
     --sl-color: #475569;
     --sleep-block-bg: #F1F3F7;
     --sleep-block-border: #CDD3DE;
+    --app-font: 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  :root[data-font='plex'] {
+    --app-font: 'IBM Plex Sans Arabic', 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  :root[data-font='readex'] {
+    --app-font: 'Readex Pro', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  :root[data-font='hand'] {
+    --app-font: 'Playpen Sans Arabic', 'Caveat', 'Cairo', cursive, sans-serif;
   }
 
   .dark {
@@ -64,7 +77,7 @@
   }
 
   html, body, input, button, textarea, select {
-    font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: var(--app-font);
   }
 
   body {
@@ -75,7 +88,7 @@
   }
 
   .font-brand {
-    font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: var(--app-font);
   }
 }
 
@@ -101,6 +114,7 @@
 @media print {
   body {
     background: #fff !important;
+    background-image: none !important;
     color: #000 !important;
     padding: 0 !important;
   }

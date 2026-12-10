@@ -59,4 +59,13 @@ describe('applyCloudPreferences', () => {
     expect(applyCloudPreferences({}, setters)).toBeNull();
     expect(calls).toEqual([]);
   });
+
+  it('applies fontFamily and themePalette when present', () => {
+    const { calls, setters } = recordingSetters();
+    applyCloudPreferences({ themePalette: 'ocean', fontFamily: 'plex' }, setters);
+    expect(calls).toEqual([
+      ['setThemePalette', 'ocean'],
+      ['setFontFamily', 'plex']
+    ]);
+  });
 });

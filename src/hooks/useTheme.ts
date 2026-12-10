@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { db, doc, setDoc } from '../services/firebase';
-import type { ThemeMode, ThemePalette } from '../types';
-import { DEFAULT_THEME_PALETTE, THEME_PALETTES, isThemePalette } from '../constants/themes';
+import type { FontFamilyId, ThemeMode, ThemePalette } from '../types';
+import {
+  DEFAULT_FONT_FAMILY,
+  DEFAULT_THEME_PALETTE,
+  THEME_PALETTES,
+  isFontFamily,
+  isThemePalette
+} from '../constants/themes';
 
 /**
  * App theme mode (light / dark / system), the effective dark state, the system
@@ -111,6 +117,36 @@ export function useTheme(currentUser: { uid: string } | null) {
     if (meta && def) meta.setAttribute('content', def.metaColor);
   }, [themePalette]);
 
+  // Selectable UI font family — independent of light/dark & palette.
+  const [fontFamily, setFontFamilyState] = useState<FontFamilyId>(() => {
+    const saved = localStorage.getItem('fontFamily');
+    return isFontFamily(saved) ? saved : DEFAULT_FONT_FAMILY;
+  });
+
+  /** Sets the font family from any source (Firestore, backup); ignores unknown values. */
+  const setFontFamily = useCallback((font: unknown) => {
+    if (!isFontFamily(font)) return;
+    setFontFamilyState(font);
+    localStorage.setItem('fontFamily', font);
+  }, []);
+
+  const handleChangeFontFamily = useCallback(
+    (font: FontFamilyId) => {
+      setFontFamily(font);
+      if (db && currentUser) {
+        const docRef = doc(db, 'users', currentUser.uid, 'settings', 'preferences');
+        setDoc(docRef, { fontFamily: font, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+      }
+    },
+    [setFontFamily, currentUser]
+  );
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (fontFamily === DEFAULT_FONT_FAMILY) delete root.dataset.font;
+    else root.dataset.font = fontFamily;
+  }, [fontFamily]);
+
   return {
     themeMode,
     setThemeMode,
@@ -120,6 +156,9 @@ export function useTheme(currentUser: { uid: string } | null) {
     handleChangeThemeMode,
     themePalette,
     setThemePalette,
-    handleChangeThemePalette
+    handleChangeThemePalette,
+    fontFamily,
+    setFontFamily,
+    handleChangeFontFamily
   };
 }
