@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import {
   Bell,
   BellOff,
@@ -6,21 +6,19 @@ import {
   Maximize2,
   Minimize2,
   Moon,
-  Sparkles,
   Sun,
-  Volume2,
-  VolumeX,
   X
 } from 'lucide-react';
 import { STRINGS } from '../../constants/config';
 import { ThemeMode } from '../../types';
-import {
-  AMBIENT_SOUND_OPTIONS,
-  AmbientSoundType,
-  soundOptionsFor
-} from '../../utils/ambientAudio';
+import { AmbientSoundType } from '../../utils/ambientAudio';
 import { PomodoroMode } from '../../utils/pomodoroHelpers';
-import { PomodoroSceneId, SavedYouTubeVideo } from '../../utils/pomodoroScenes';
+import {
+  PomodoroBackgroundScene,
+  SavedYouTubeVideo,
+  YouTubePlayMode
+} from '../../utils/pomodoroScenes';
+import { PomodoroAmbientMenu } from './PomodoroAmbientMenu';
 import { PomodoroSceneMenu } from './PomodoroSceneMenu';
 
 interface PomodoroHeaderProps {
@@ -45,14 +43,17 @@ interface PomodoroHeaderProps {
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
   onExitOrMinimize: () => void;
-  scene: PomodoroSceneId;
+  scene: PomodoroBackgroundScene;
+  youtubeMode: YouTubePlayMode;
   showSceneMenu: boolean;
   onToggleSceneMenu: () => void;
   onCloseSceneMenu: () => void;
-  onSelectScene: (scene: Exclude<PomodoroSceneId, 'youtube'>) => void;
+  onSelectScene: (scene: PomodoroBackgroundScene) => void;
+  onChangeYouTubeMode: (mode: Exclude<YouTubePlayMode, 'off'>) => void;
   activeYouTubeId: string | null;
   savedYouTubeVideos: SavedYouTubeVideo[];
-  onApplyYouTube: (videoId: string, label?: string) => void;
+  onApplyYouTube: (videoId: string, mode: Exclude<YouTubePlayMode, 'off'>, label?: string) => void;
+  onStopYouTube: () => void;
   onRemoveSavedYouTube: (videoId: string) => void;
   lang: 'ar' | 'en';
 }
@@ -80,49 +81,34 @@ export const PomodoroHeader: React.FC<PomodoroHeaderProps> = ({
   onToggleFullscreen,
   onExitOrMinimize,
   scene,
+  youtubeMode,
   showSceneMenu,
   onToggleSceneMenu,
   onCloseSceneMenu,
   onSelectScene,
+  onChangeYouTubeMode,
   activeYouTubeId,
   savedYouTubeVideos,
   onApplyYouTube,
+  onStopYouTube,
   onRemoveSavedYouTube,
   lang
 }) => {
   const t = STRINGS[lang];
-  const currentSoundMeta = AMBIENT_SOUND_OPTIONS.find((o) => o.id === ambientSound);
-  const ambientMenuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!showAmbientMenu) return;
-    const handleOutside = (e: MouseEvent | TouchEvent) => {
-      if (ambientMenuRef.current && !ambientMenuRef.current.contains(e.target as Node)) {
-        onCloseAmbientMenu();
-      }
-    };
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('touchstart', handleOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('touchstart', handleOutside);
-    };
-  }, [showAmbientMenu, onCloseAmbientMenu]);
 
   return (
-    <header className="w-full flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[var(--line)]">
-      {/* Left: Pomodoro Session Indicator */}
-      <div className="flex items-center gap-1.5 bg-[var(--bg)] border border-[var(--line)] rounded-xl px-2.5 py-1 shadow-2xs">
+    <header className="w-full flex items-center justify-between gap-1.5 pb-3 mb-3 border-b border-[var(--line)]">
+      {/* Left: Compact Pomodoro Session Indicator (keeps header slim so X never overflows) */}
+      <div className="flex items-center gap-1.5 bg-[var(--bg)] border border-[var(--line)] rounded-xl px-2 py-1 shadow-2xs shrink-0">
         <span className="text-xs sm:text-sm">🍅</span>
-        <div className="flex items-center gap-1 text-[11px] font-semibold text-[var(--ink-soft)]">
-          <span>{t.pomoSession}</span>
+        <div className="flex items-center gap-0.5 text-[11px] font-semibold text-[var(--ink-soft)]">
           <span className="font-bold text-[var(--ink)] font-mono">{sessionCount}</span>
-          <span className="text-[var(--ink-faint)]">{t.pomoOf}</span>
+          <span className="text-[var(--ink-faint)]">/</span>
           <span className="font-mono text-[var(--ink-soft)]">4</span>
         </div>
 
         {/* Dots Indicator */}
-        <div className="flex items-center gap-1 ms-1.5 border-s border-[var(--line)] ps-1.5">
+        <div className="flex items-center gap-1 ms-1 border-s border-[var(--line)] ps-1.5">
           {[1, 2, 3, 4].map((dot) => (
             <div
               key={dot}
@@ -136,8 +122,8 @@ export const PomodoroHeader: React.FC<PomodoroHeaderProps> = ({
         </div>
       </div>
 
-      {/* Right: Ambient Sound + Theme Toggle + Fullscreen + Exit */}
-      <div className="flex items-center gap-1.5">
+      {/* Right: Compact Icon Toolbar (Fits cleanly inside max-w-md on desktop & mobile) */}
+      <div className="flex items-center gap-1 shrink-0">
         {/* Finish Alert (notification + flashing tab) Toggle */}
         <button
           type="button"
@@ -160,110 +146,37 @@ export const PomodoroHeader: React.FC<PomodoroHeaderProps> = ({
           {notifyEnabled ? <Bell className="w-3.5 h-3.5" /> : <BellOff className="w-3.5 h-3.5" />}
         </button>
 
-        {/* Ambient Sound Trigger */}
-        <div ref={ambientMenuRef} className="relative">
-          <button
-            type="button"
-            onClick={onToggleAmbientMenu}
-            className={`px-2.5 py-1 rounded-xl border text-[11px] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-              ambientSound !== 'none'
-                ? 'border-indigo-500/60 bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-200 shadow-indigo-500/20 shadow-xs'
-                : 'border-[var(--line)] bg-[var(--bg)] hover:bg-[var(--card)] text-[var(--ink-soft)] hover:text-[var(--ink)]'
-            }`}
-            title={t.pomoAmbientMusic}
-          >
-            <span>{currentSoundMeta?.icon || '🎵'}</span>
-            <span className="hidden xs:inline">
-              {ambientSound !== 'none'
-                ? lang === 'ar'
-                  ? currentSoundMeta?.labelAr
-                  : currentSoundMeta?.labelEn
-                : lang === 'ar'
-                  ? 'موسيقى'
-                  : 'Music'}
-            </span>
-          </button>
-
-          {/* Ambient Sound Dropdown Menu */}
-          {showAmbientMenu && (
-            <div className="absolute top-full mt-2 end-0 w-56 sm:w-60 bg-[var(--card)] border border-[var(--line)] rounded-2xl p-2.5 shadow-2xl backdrop-blur-2xl z-30 animate-in fade-in zoom-in-95">
-              <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--line)]">
-                <span className="text-[11px] font-bold text-[var(--ink)] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
-                  {t.pomoAmbientMusic}
-                </span>
-                <div className="flex items-center gap-1">
-                  {!isRunning && isPreviewingSound && (
-                    <span className="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 px-1.5 py-0.5 rounded-md text-[10px] font-semibold">
-                      {lang === 'ar' ? 'معاينة 5ث' : '5s preview'}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={onToggleMute}
-                    className="p-1 text-[var(--ink-soft)] hover:text-[var(--ink)] rounded-lg hover:bg-[var(--bg)] transition-all cursor-pointer"
-                    title={isMuted ? 'Unmute' : 'Mute'}
-                  >
-                    {isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-500" /> : <Volume2 className="w-3.5 h-3.5" />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Short per-tab list: always fits, never scrolls */}
-              <div className="flex flex-col gap-0.5">
-                {soundOptionsFor(mode).map((opt) => {
-                  const isSelected = ambientSound === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => onSelectSound(opt.id)}
-                      className={`w-full px-2 py-1.5 rounded-lg text-[11px] font-medium text-start flex items-center justify-between transition-all cursor-pointer ${
-                        isSelected
-                          ? 'bg-indigo-600 text-white font-bold'
-                          : 'text-[var(--ink-soft)] hover:bg-[var(--bg)] hover:text-[var(--ink)]'
-                      }`}
-                    >
-                      <span className="flex items-center gap-1.5">
-                        <span>{opt.icon}</span>
-                        <span>{lang === 'ar' ? opt.labelAr : opt.labelEn}</span>
-                      </span>
-                      {isSelected && <span className="text-[10px]">✓</span>}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Volume Slider */}
-              <div className="mt-2 pt-2 border-t border-[var(--line)] flex items-center gap-2">
-                <span className="text-[10px] text-[var(--ink-soft)] shrink-0">{t.pomoVolume}</span>
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  value={isMuted ? 0 : volume}
-                  onChange={(e) => onVolumeChange(parseInt(e.target.value, 10))}
-                  className="w-full accent-indigo-600 h-1 bg-slate-200 dark:bg-slate-800 rounded-lg cursor-pointer"
-                />
-                <span className="text-[10px] font-mono text-[var(--ink-soft)] w-6 text-end">
-                  {isMuted ? '0%' : `${volume}%`}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
+        {/* Ambient Sound Trigger (compact icon so header stays narrow) */}
+        <PomodoroAmbientMenu
+          mode={mode}
+          isRunning={isRunning}
+          ambientSound={ambientSound}
+          showAmbientMenu={showAmbientMenu}
+          isPreviewingSound={isPreviewingSound}
+          onToggleAmbientMenu={onToggleAmbientMenu}
+          onSelectSound={onSelectSound}
+          onCloseAmbientMenu={onCloseAmbientMenu}
+          isMuted={isMuted}
+          onToggleMute={onToggleMute}
+          volume={volume}
+          onVolumeChange={onVolumeChange}
+          lang={lang}
+        />
 
         {/* Focus Scenes & YouTube Menu */}
         <PomodoroSceneMenu
           isOpen={showSceneMenu}
           scene={scene}
+          youtubeMode={youtubeMode}
           activeYouTubeId={activeYouTubeId}
           savedVideos={savedYouTubeVideos}
           isFullscreen={isFullscreen}
           onToggleOpen={onToggleSceneMenu}
           onClose={onCloseSceneMenu}
           onSelectScene={onSelectScene}
+          onChangeYouTubeMode={onChangeYouTubeMode}
           onApplyYouTube={onApplyYouTube}
+          onStopYouTube={onStopYouTube}
           onRemoveSavedVideo={onRemoveSavedYouTube}
           onToggleFullscreen={onToggleFullscreen}
           lang={lang}

@@ -1,5 +1,19 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { EyeOff, Link2, Pause, Play, RotateCcw, SkipForward, Square, Volume2, VolumeX, X } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  Headphones,
+  Link2,
+  Maximize2,
+  Pause,
+  Play,
+  RotateCcw,
+  SkipForward,
+  Square,
+  Volume2,
+  VolumeX,
+  X
+} from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { STRINGS } from '../constants/config';
 import { TagCode, ThemeMode } from '../types';
@@ -33,16 +47,20 @@ import { TaskTimeBadge } from './TaskTime';
 import { PomodoroHeader } from './Pomodoro/PomodoroHeader';
 import { PomodoroCompletionModal } from './Pomodoro/PomodoroCompletionModal';
 import { PomodoroSceneBackdrop } from './Pomodoro/PomodoroSceneBackdrop';
+import { FullscreenHudLayout, PomodoroFullscreenHud } from './Pomodoro/PomodoroFullscreenHud';
 import {
-  PomodoroSceneId,
+  PomodoroBackgroundScene,
   SavedYouTubeVideo,
+  YouTubePlayMode,
   buildYouTubeEmbedUrl,
   loadActiveYouTubeId,
   loadSavedScene,
   loadSavedYouTubeVideos,
+  loadYouTubeMode,
   removeSavedYouTubeVideo,
   saveActiveYouTubeId,
   saveScene,
+  saveYouTubeMode,
   saveYouTubeVideo
 } from '../utils/pomodoroScenes';
 
@@ -125,12 +143,16 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
   const [showAmbientMenu, setShowAmbientMenu] = useState<boolean>(false);
   const [isPreviewingSound, setIsPreviewingSound] = useState<boolean>(false);
 
-  // Focus Scenes & YouTube Study With Me State (#58)
-  const [scene, setScene] = useState<PomodoroSceneId>(() => loadSavedScene());
+  // Focus Scenes, Fullscreen HUD & Dual YouTube State (#58)
+  const [scene, setScene] = useState<PomodoroBackgroundScene>(() => loadSavedScene());
+  const [youtubeMode, setYoutubeMode] = useState<YouTubePlayMode>(() => loadYouTubeMode());
   const [activeYouTubeId, setActiveYouTubeId] = useState<string | null>(() => loadActiveYouTubeId());
   const [savedYouTubeVideos, setSavedYouTubeVideos] = useState<SavedYouTubeVideo[]>(() => loadSavedYouTubeVideos());
   const [showSceneMenu, setShowSceneMenu] = useState<boolean>(false);
   const [youtubeMuted, setYoutubeMuted] = useState<boolean>(false);
+  const [showAudioMiniPlayer, setShowAudioMiniPlayer] = useState<boolean>(false);
+  const [fsLayout, setFsLayout] = useState<FullscreenHudLayout>('center');
+  const [fsControlsVisible, setFsControlsVisible] = useState<boolean>(true);
 
   // Fullscreen, Completion & Custom Duration State
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
@@ -150,6 +172,31 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sessionStartTimeRef = useRef<Date | null>(null);
   const previewTimeoutRef = useRef<number | null>(null);
+  const fsHideTimerRef = useRef<number | null>(null);
+
+  const bumpFsControls = useCallback(() => {
+    setFsControlsVisible(true);
+    if (fsHideTimerRef.current !== null) {
+      window.clearTimeout(fsHideTimerRef.current);
+      fsHideTimerRef.current = null;
+    }
+    if (isFullscreen && isRunning && !showAmbientMenu && !showSceneMenu) {
+      fsHideTimerRef.current = window.setTimeout(() => {
+        fsHideTimerRef.current = null;
+        setFsControlsVisible(false);
+      }, 3000);
+    }
+  }, [isFullscreen, isRunning, showAmbientMenu, showSceneMenu]);
+
+  useEffect(() => {
+    bumpFsControls();
+    return () => {
+      if (fsHideTimerRef.current !== null) {
+        window.clearTimeout(fsHideTimerRef.current);
+        fsHideTimerRef.current = null;
+      }
+    };
+  }, [bumpFsControls]);
 
   const clearPreviewTimer = useCallback(() => {
     if (previewTimeoutRef.current !== null) {
@@ -209,25 +256,54 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
     }
   }, [showSceneMenu, showAmbientMenu, closeAmbientMenu]);
 
-  const handleSelectScene = useCallback((nextScene: Exclude<PomodoroSceneId, 'youtube'>) => {
-    setScene(nextScene);
-    saveScene(nextScene);
-  }, []);
+  const handleSelectScene = useCallback(
+    (nextScene: PomodoroBackgroundScene) => {
+      setScene(nextScene);
+      saveScene(nextScene);
+      if (youtubeMode === 'video') {
+        setYoutubeMode('off');
+        saveYouTubeMode('off');
+      }
+    },
+    [youtubeMode]
+  );
+
+  const handleChangeYouTubeMode = useCallback(
+    (nextMode: Exclude<YouTubePlayMode, 'off'>) => {
+      setYoutubeMode(nextMode);
+      saveYouTubeMode(nextMode);
+      setShowAudioMiniPlayer(false);
+      if (isFullscreen) {
+        setFsLayout(nextMode === 'video' ? 'corner' : 'center');
+      }
+    },
+    [isFullscreen]
+  );
 
   const handleApplyYouTube = useCallback(
-    (videoId: string, label?: string) => {
+    (videoId: string, nextMode: Exclude<YouTubePlayMode, 'off'>, label?: string) => {
       const updated = saveYouTubeVideo(videoId, label);
       setSavedYouTubeVideos(updated);
       setActiveYouTubeId(videoId);
       saveActiveYouTubeId(videoId);
-      setScene('youtube');
-      saveScene('youtube');
+      setYoutubeMode(nextMode);
+      saveYouTubeMode(nextMode);
+      setShowAudioMiniPlayer(false);
       setShowSceneMenu(false);
+      if (isFullscreen && nextMode === 'video') {
+        setFsLayout('corner');
+      }
       // Pause internal ambient audio automatically so YouTube audio doesn't clash
       stopPreviewAudio();
     },
-    [stopPreviewAudio]
+    [isFullscreen, stopPreviewAudio]
   );
+
+  const handleStopYouTube = useCallback(() => {
+    setYoutubeMode('off');
+    saveYouTubeMode('off');
+    setShowAudioMiniPlayer(false);
+  }, []);
 
   const handleRemoveSavedYouTube = useCallback(
     (videoId: string) => {
@@ -236,19 +312,15 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
       if (activeYouTubeId === videoId) {
         setActiveYouTubeId(null);
         saveActiveYouTubeId(null);
-        if (scene === 'youtube') {
-          setScene('none');
-          saveScene('none');
+        if (youtubeMode !== 'off') {
+          setYoutubeMode('off');
+          saveYouTubeMode('off');
+          setShowAudioMiniPlayer(false);
         }
       }
     },
-    [activeYouTubeId, scene]
+    [activeYouTubeId, youtubeMode]
   );
-
-  const handleHideYouTube = useCallback(() => {
-    setScene('none');
-    saveScene('none');
-  }, []);
 
   const handleToggleNotify = () => {
     const next = !notifyEnabled;
@@ -533,6 +605,11 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
   });
 
   const toggleFullscreen = async () => {
+    const entering = !document.fullscreenElement && !isFullscreen;
+    if (entering) {
+      setFsLayout(youtubeMode === 'video' && activeYouTubeId ? 'corner' : 'center');
+      setFsControlsVisible(true);
+    }
     try {
       if (!document.fullscreenElement) {
         if (containerRef.current) {
@@ -545,6 +622,16 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
       }
     } catch {
       setIsFullscreen(!isFullscreen);
+    }
+  };
+
+  const handleSkipMode = () => {
+    soundManager.playClick();
+    stopPreviewAudio();
+    if (mode === 'focus') {
+      handleSwitchMode('break', getSuggestedBreakMinutes(sessionCount));
+    } else {
+      handleSwitchMode('focus');
     }
   };
 
@@ -647,13 +734,14 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
 
   if (!isOpen) return null;
 
-  const isBuiltInScene = scene !== 'none' && scene !== 'youtube';
-  const isYouTubeCinema = scene === 'youtube' && Boolean(activeYouTubeId);
+  const hasWallpaperScene = scene !== 'none';
+  const isYouTubeVideo = youtubeMode === 'video' && Boolean(activeYouTubeId);
+  const isYouTubeAudio = youtubeMode === 'audio' && Boolean(activeYouTubeId);
 
   const pomodoroCard = (
       <div
         className={`relative z-10 w-full max-w-md shrink-0 ${
-          isBuiltInScene
+          hasWallpaperScene
             ? 'bg-[var(--card)]/85 dark:bg-[var(--card)]/80 border-white/25 dark:border-white/15'
             : `bg-[var(--card)] border-[var(--line)] ${themeStyles.border}`
         } border rounded-3xl p-4 sm:p-5 shadow-2xl backdrop-blur-xl flex flex-col items-center transition-all duration-300 animate-in zoom-in-95`}
@@ -688,13 +776,16 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
             onClose();
           }}
           scene={scene}
+          youtubeMode={youtubeMode}
           showSceneMenu={showSceneMenu}
           onToggleSceneMenu={toggleSceneMenu}
           onCloseSceneMenu={() => setShowSceneMenu(false)}
           onSelectScene={handleSelectScene}
+          onChangeYouTubeMode={handleChangeYouTubeMode}
           activeYouTubeId={activeYouTubeId}
           savedYouTubeVideos={savedYouTubeVideos}
           onApplyYouTube={handleApplyYouTube}
+          onStopYouTube={handleStopYouTube}
           onRemoveSavedYouTube={handleRemoveSavedYouTube}
           lang={lang}
         />
@@ -942,6 +1033,42 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
           )}
         </div>
 
+        {/* YouTube Audio-Only compact strip (preserves Time Log design & offline scene) */}
+        {isYouTubeAudio && (
+          <div className="w-full mt-2 px-2.5 py-1.5 rounded-xl border border-rose-200/80 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/30 flex items-center justify-between gap-2 text-[11px]">
+            <span className="font-bold text-rose-700 dark:text-rose-200 flex items-center gap-1.5 truncate">
+              <Headphones className="w-3.5 h-3.5 shrink-0" />
+              <span>{lang === 'ar' ? 'صوت يوتيوب شغّال' : 'YouTube audio active'}</span>
+            </span>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleChangeYouTubeMode('video')}
+                className="px-2 py-0.5 rounded-md border border-[var(--line)] bg-[var(--card)] hover:border-indigo-400 text-[10px] font-semibold text-[var(--ink)] cursor-pointer"
+                title={lang === 'ar' ? 'التبديل لعرض الفيديو' : 'Switch to video'}
+              >
+                🎬 {lang === 'ar' ? 'فيديو' : 'Video'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAudioMiniPlayer((prev) => !prev)}
+                className="p-1 rounded-md border border-[var(--line)] bg-[var(--card)] hover:border-indigo-400 text-[var(--ink-soft)] hover:text-[var(--ink)] cursor-pointer"
+                title={lang === 'ar' ? 'إظهار/إخفاء المشغّل المصغّر' : 'Toggle mini player'}
+              >
+                <Eye className="w-3 h-3" />
+              </button>
+              <button
+                type="button"
+                onClick={handleStopYouTube}
+                className="p-1 rounded-md text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 cursor-pointer"
+                title={lang === 'ar' ? 'إيقاف اليوتيوب' : 'Stop YouTube'}
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Primary Controls */}
         <div className="flex items-center justify-center gap-2 mt-3.5 w-full">
           <button
@@ -1002,15 +1129,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
 
           <button
             type="button"
-            onClick={() => {
-              soundManager.playClick();
-              ambientAudio.stop();
-              if (mode === 'focus') {
-                handleSwitchMode('break', getSuggestedBreakMinutes(sessionCount));
-              } else {
-                handleSwitchMode('focus');
-              }
-            }}
+            onClick={handleSkipMode}
             className="p-2.5 rounded-2xl bg-[var(--bg)] hover:bg-[var(--card)] border border-[var(--line)] text-[var(--ink-soft)] hover:text-[var(--ink)] transition-all cursor-pointer shadow-xs hover:scale-105 active:scale-95"
             title={t.pomoSkip}
           >
@@ -1040,9 +1159,21 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
   return (
     <div
       ref={containerRef}
+      onMouseMove={isFullscreen ? bumpFsControls : undefined}
+      onTouchStart={isFullscreen ? bumpFsControls : undefined}
       className="fixed inset-0 z-50 bg-black/60 dark:bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 select-none font-sans overflow-hidden animate-in fade-in duration-200"
     >
-      {isBuiltInScene ? (
+      {isYouTubeVideo && isFullscreen && activeYouTubeId ? (
+        /* Full-Bleed interactive YouTube background in Fullscreen with floating timer HUD above */
+        <iframe
+          src={buildYouTubeEmbedUrl(activeYouTubeId, { muted: youtubeMuted })}
+          title="Study With Me Fullscreen"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+          className="absolute inset-0 w-full h-full z-0 border-0"
+        />
+      ) : scene !== 'none' ? (
         <PomodoroSceneBackdrop scene={scene} />
       ) : (
         <div
@@ -1050,28 +1181,113 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
         />
       )}
 
-      {/* Clickable backdrop layer behind content */}
-      <div
-        className="absolute inset-0"
-        onClick={(e) => {
-          if (e.target === e.currentTarget && !showCompletedPrompt) {
+      {/* Clickable backdrop layer behind content (only when video isn't full-bleed) */}
+      {!(isYouTubeVideo && isFullscreen) && (
+        <div
+          className="absolute inset-0"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !showCompletedPrompt) {
+              setShowAmbientMenu(false);
+              setShowSceneMenu(false);
+              if (!isRunning) {
+                stopPreviewAudio();
+              }
+              onClose();
+            }
+          }}
+        />
+      )}
+
+      {/* YouTube Audio-Only hidden/mini player (never display:none so audio stays active) */}
+      {isYouTubeAudio && activeYouTubeId && (
+        <div
+          className={
+            showAudioMiniPlayer
+              ? 'fixed bottom-4 start-4 z-40 w-64 sm:w-72 rounded-2xl overflow-hidden border border-white/20 bg-black shadow-2xl flex flex-col'
+              : 'fixed bottom-2 start-2 w-[200px] h-[112px] opacity-0 pointer-events-none -z-10'
+          }
+        >
+          {showAudioMiniPlayer && (
+            <div className="flex items-center justify-between px-2.5 py-1 bg-slate-900 text-white text-[10px] font-semibold">
+              <span>🎧 {lang === 'ar' ? 'مشغّل صوت يوتيوب' : 'YouTube Audio Player'}</span>
+              <button
+                type="button"
+                onClick={() => setShowAudioMiniPlayer(false)}
+                className="p-0.5 hover:text-rose-400 cursor-pointer"
+                aria-label={lang === 'ar' ? 'تصغير' : 'Minimize'}
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          )}
+          <div className={showAudioMiniPlayer ? 'aspect-video w-full' : 'w-full h-full'}>
+            <iframe
+              src={buildYouTubeEmbedUrl(activeYouTubeId, { muted: youtubeMuted })}
+              title="Study With Me Audio"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="w-full h-full border-0"
+            />
+          </div>
+        </div>
+      )}
+
+      {isFullscreen ? (
+        <PomodoroFullscreenHud
+          layout={fsLayout}
+          onChangeLayout={setFsLayout}
+          controlsVisible={fsControlsVisible}
+          onUserActivity={bumpFsControls}
+          sessionCount={sessionCount}
+          mode={mode}
+          isRunning={isRunning}
+          timeFormatted={timeFormatted}
+          progressPercent={progressPercent}
+          taskLabel={linkedTask?.label || taskText.trim()}
+          isBreak={mode === 'break'}
+          onTogglePlayPause={handleTogglePlayPause}
+          onEndSession={handleEndSession}
+          onDiscardSession={handleDiscardSession}
+          onSkipMode={handleSkipMode}
+          onExitFullscreen={toggleFullscreen}
+          onClosePomodoro={() => {
             setShowAmbientMenu(false);
             setShowSceneMenu(false);
             if (!isRunning) {
               stopPreviewAudio();
             }
             onClose();
-          }
-        }}
-      />
-
-      {isYouTubeCinema && activeYouTubeId ? (
-        <div
-          className={`relative z-10 w-full ${
-            isFullscreen ? 'max-w-6xl' : 'max-w-5xl'
-          } flex flex-col lg:flex-row items-center justify-center gap-4 max-h-full overflow-y-auto py-1`}
-        >
-          {/* YouTube Study With Me Cinema Panel */}
+          }}
+          ambientSound={ambientSound}
+          showAmbientMenu={showAmbientMenu}
+          isPreviewingSound={isPreviewingSound}
+          onToggleAmbientMenu={toggleAmbientMenu}
+          onSelectSound={handleSelectSound}
+          onCloseAmbientMenu={closeAmbientMenu}
+          isMuted={isMuted}
+          onToggleMute={toggleMute}
+          volume={volume}
+          onVolumeChange={handleVolumeChange}
+          scene={scene}
+          youtubeMode={youtubeMode}
+          showSceneMenu={showSceneMenu}
+          onToggleSceneMenu={toggleSceneMenu}
+          onCloseSceneMenu={() => setShowSceneMenu(false)}
+          onSelectScene={handleSelectScene}
+          onChangeYouTubeMode={handleChangeYouTubeMode}
+          activeYouTubeId={activeYouTubeId}
+          savedYouTubeVideos={savedYouTubeVideos}
+          onApplyYouTube={handleApplyYouTube}
+          onStopYouTube={handleStopYouTube}
+          onRemoveSavedYouTube={handleRemoveSavedYouTube}
+          youtubeMuted={youtubeMuted}
+          onToggleYouTubeMute={() => setYoutubeMuted((prev) => !prev)}
+          onToggleMiniPlayer={() => setShowAudioMiniPlayer((prev) => !prev)}
+          lang={lang}
+        />
+      ) : isYouTubeVideo && activeYouTubeId ? (
+        <div className="relative z-10 w-full max-w-5xl flex flex-col lg:flex-row items-center justify-center gap-4 max-h-full overflow-y-auto overflow-x-hidden px-1 py-1">
+          {/* YouTube Study With Me Cinema Panel (normal modal) */}
           <div className="w-full flex-1 min-w-0 flex flex-col gap-2">
             <div className="aspect-video w-full rounded-2xl overflow-hidden border border-white/15 bg-black shadow-2xl">
               <iframe
@@ -1090,7 +1306,25 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
                 <span>Study With Me</span>
               </span>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={toggleFullscreen}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition-colors cursor-pointer"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                  <span>{lang === 'ar' ? 'ملء الشاشة فوق الفيديو' : 'Fullscreen Overlay'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleChangeYouTubeMode('audio')}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--line)] bg-[var(--bg)] hover:bg-[var(--card)] text-[var(--ink-soft)] hover:text-[var(--ink)] font-semibold transition-colors cursor-pointer"
+                >
+                  <Headphones className="w-3.5 h-3.5 text-indigo-500" />
+                  <span>{lang === 'ar' ? 'صوت فقط' : 'Audio only'}</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => setYoutubeMuted((prev) => !prev)}
@@ -1101,7 +1335,7 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
                   ) : (
                     <Volume2 className="w-3.5 h-3.5 text-indigo-500" />
                   )}
-                  <span>{youtubeMuted ? (lang === 'ar' ? 'تشغيل الصوت' : 'Unmute') : (lang === 'ar' ? 'كتم الفيديو' : 'Mute')}</span>
+                  <span>{youtubeMuted ? (lang === 'ar' ? 'تشغيل الصوت' : 'Unmute') : (lang === 'ar' ? 'كتم' : 'Mute')}</span>
                 </button>
 
                 <button
@@ -1110,16 +1344,16 @@ export const FocusPomodoroView: React.FC<FocusPomodoroViewProps> = ({
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--line)] bg-[var(--bg)] hover:bg-[var(--card)] text-[var(--ink-soft)] hover:text-[var(--ink)] font-semibold transition-colors cursor-pointer"
                 >
                   <Link2 className="w-3.5 h-3.5 text-indigo-500" />
-                  <span>{lang === 'ar' ? 'تغيير الرابط' : 'Change link'}</span>
+                  <span>{lang === 'ar' ? 'تغيير الرابط' : 'Change'}</span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={handleHideYouTube}
+                  onClick={handleStopYouTube}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 font-semibold transition-colors cursor-pointer"
                 >
                   <EyeOff className="w-3.5 h-3.5" />
-                  <span>{lang === 'ar' ? 'إخفاء الفيديو' : 'Hide video'}</span>
+                  <span>{lang === 'ar' ? 'إخفاء' : 'Hide'}</span>
                 </button>
               </div>
             </div>

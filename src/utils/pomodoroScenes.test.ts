@@ -1,13 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  SCENE_STORAGE_KEY,
   buildYouTubeEmbedUrl,
   extractYouTubeVideoId,
   loadActiveYouTubeId,
   loadSavedScene,
   loadSavedYouTubeVideos,
+  loadYouTubeMode,
   removeSavedYouTubeVideo,
   saveActiveYouTubeId,
   saveScene,
+  saveYouTubeMode,
   saveYouTubeVideo
 } from './pomodoroScenes';
 
@@ -36,7 +39,7 @@ describe('pomodoroScenes helpers', () => {
     vi.unstubAllGlobals();
   });
 
-  it('extracts YouTube video IDs from watch, short, live, embed, shorts, and raw IDs', () => {
+  it('extractYouTubeVideoId extracts valid IDs and rejects invalid inputs', () => {
     expect(extractYouTubeVideoId('https://www.youtube.com/watch?v=jfKfPfyJRdk')).toBe('jfKfPfyJRdk');
     expect(extractYouTubeVideoId('https://youtu.be/jfKfPfyJRdk?t=30')).toBe('jfKfPfyJRdk');
     expect(extractYouTubeVideoId('https://www.youtube.com/live/5qap5aO4i9A?feature=share')).toBe('5qap5aO4i9A');
@@ -44,9 +47,7 @@ describe('pomodoroScenes helpers', () => {
     expect(extractYouTubeVideoId('https://youtube.com/shorts/abcDEF12345')).toBe('abcDEF12345');
     expect(extractYouTubeVideoId('m.youtube.com/watch?v=jfKfPfyJRdk')).toBe('jfKfPfyJRdk');
     expect(extractYouTubeVideoId('  jfKfPfyJRdk  ')).toBe('jfKfPfyJRdk');
-  });
 
-  it('rejects non-YouTube domains, javascript URLs, and malformed IDs', () => {
     expect(extractYouTubeVideoId('')).toBeNull();
     expect(extractYouTubeVideoId('https://evil.com/watch?v=jfKfPfyJRdk')).toBeNull();
     expect(extractYouTubeVideoId('javascript:alert(1)')).toBeNull();
@@ -64,11 +65,22 @@ describe('pomodoroScenes helpers', () => {
     expect(mutedUrl).toContain('&mute=1');
   });
 
-  it('persists scene choice and deduplicated max-3 YouTube history', () => {
+  it('persists background scene, migrates legacy youtube scene, and stores YouTube mode', () => {
     expect(loadSavedScene()).toBe('none');
+    localStorage.setItem(SCENE_STORAGE_KEY, 'youtube');
+    expect(loadSavedScene()).toBe('none');
+
     saveScene('rain');
     expect(loadSavedScene()).toBe('rain');
 
+    expect(loadYouTubeMode()).toBe('off');
+    saveYouTubeMode('audio');
+    expect(loadYouTubeMode()).toBe('audio');
+    saveYouTubeMode('video');
+    expect(loadYouTubeMode()).toBe('video');
+  });
+
+  it('persists deduplicated max-3 YouTube history', () => {
     expect(loadActiveYouTubeId()).toBeNull();
     saveActiveYouTubeId('jfKfPfyJRdk');
     expect(loadActiveYouTubeId()).toBe('jfKfPfyJRdk');

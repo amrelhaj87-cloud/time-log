@@ -2,44 +2,64 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Image as ImageIcon, Maximize2, Play, Sparkles, X } from 'lucide-react';
 import {
   POMODORO_SCENE_OPTIONS,
-  PomodoroSceneId,
+  PomodoroBackgroundScene,
   SavedYouTubeVideo,
+  YouTubePlayMode,
   extractYouTubeVideoId
 } from '../../utils/pomodoroScenes';
 
 interface PomodoroSceneMenuProps {
   isOpen: boolean;
-  scene: PomodoroSceneId;
+  scene: PomodoroBackgroundScene;
+  youtubeMode: YouTubePlayMode;
   activeYouTubeId: string | null;
   savedVideos: SavedYouTubeVideo[];
   isFullscreen: boolean;
   onToggleOpen: () => void;
   onClose: () => void;
-  onSelectScene: (scene: Exclude<PomodoroSceneId, 'youtube'>) => void;
-  onApplyYouTube: (videoId: string, label?: string) => void;
+  onSelectScene: (scene: PomodoroBackgroundScene) => void;
+  onChangeYouTubeMode: (mode: Exclude<YouTubePlayMode, 'off'>) => void;
+  onApplyYouTube: (videoId: string, mode: Exclude<YouTubePlayMode, 'off'>, label?: string) => void;
+  onStopYouTube: () => void;
   onRemoveSavedVideo: (videoId: string) => void;
   onToggleFullscreen: () => void;
+  menuPlacement?: 'bottom' | 'top';
+  triggerClassName?: string;
   lang: 'ar' | 'en';
 }
 
-/** Header trigger + dropdown menu for Pomodoro Focus Scenes & YouTube Study With Me. */
+/** Compact header icon trigger + dropdown menu for offline scenes & dual YouTube modes. */
 export const PomodoroSceneMenu: React.FC<PomodoroSceneMenuProps> = ({
   isOpen,
   scene,
+  youtubeMode,
   activeYouTubeId,
   savedVideos,
   isFullscreen,
   onToggleOpen,
   onClose,
   onSelectScene,
+  onChangeYouTubeMode,
   onApplyYouTube,
+  onStopYouTube,
   onRemoveSavedVideo,
   onToggleFullscreen,
+  menuPlacement = 'bottom',
+  triggerClassName,
   lang
 }) => {
   const [urlInput, setUrlInput] = useState('');
   const [urlError, setUrlError] = useState<string | null>(null);
+  const [pendingMode, setPendingMode] = useState<Exclude<YouTubePlayMode, 'off'>>(
+    youtubeMode === 'audio' ? 'audio' : 'video'
+  );
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (youtubeMode !== 'off') {
+      setPendingMode(youtubeMode);
+    }
+  }, [youtubeMode]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -57,16 +77,8 @@ export const PomodoroSceneMenu: React.FC<PomodoroSceneMenuProps> = ({
   }, [isOpen, onClose]);
 
   const activeBuiltIn = POMODORO_SCENE_OPTIONS.find((o) => o.id === scene);
-  const triggerLabel =
-    scene === 'youtube'
-      ? 'YouTube'
-      : scene !== 'none' && activeBuiltIn
-        ? lang === 'ar'
-          ? activeBuiltIn.labelAr
-          : activeBuiltIn.labelEn
-        : lang === 'ar'
-          ? 'مشهد'
-          : 'Scene';
+  const isActive = scene !== 'none' || youtubeMode !== 'off';
+  const placementClass = menuPlacement === 'top' ? 'bottom-full mb-2 end-0' : 'top-full mt-2 end-0';
 
   const handleSubmitUrl = (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,7 +93,14 @@ export const PomodoroSceneMenu: React.FC<PomodoroSceneMenuProps> = ({
     }
     setUrlError(null);
     setUrlInput('');
-    onApplyYouTube(id, id);
+    onApplyYouTube(id, pendingMode, id);
+  };
+
+  const handleModePillClick = (nextMode: Exclude<YouTubePlayMode, 'off'>) => {
+    setPendingMode(nextMode);
+    if (youtubeMode !== 'off' && activeYouTubeId) {
+      onChangeYouTubeMode(nextMode);
+    }
   };
 
   return (
@@ -90,29 +109,45 @@ export const PomodoroSceneMenu: React.FC<PomodoroSceneMenuProps> = ({
         type="button"
         onClick={onToggleOpen}
         aria-expanded={isOpen}
-        className={`px-2 py-1 rounded-xl border text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer ${
-          scene !== 'none'
-            ? 'border-indigo-500/60 bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-200 shadow-indigo-500/20 shadow-xs'
-            : 'border-[var(--line)] bg-[var(--bg)] hover:bg-[var(--card)] text-[var(--ink-soft)] hover:text-[var(--ink)]'
-        }`}
-        title={lang === 'ar' ? 'مشاهد التركيز ورابط يوتيوب' : 'Focus Scenes & YouTube'}
+        className={
+          triggerClassName ||
+          `relative p-1.5 rounded-xl border transition-all flex items-center justify-center cursor-pointer ${
+            isActive
+              ? 'border-indigo-500/60 bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-200 shadow-indigo-500/20 shadow-xs'
+              : 'border-[var(--line)] bg-[var(--bg)] hover:bg-[var(--card)] text-[var(--ink-soft)] hover:text-[var(--ink)]'
+          }`
+        }
+        title={
+          youtubeMode !== 'off'
+            ? lang === 'ar'
+              ? `يوتيوب (${youtubeMode === 'audio' ? 'صوت فقط' : 'فيديو كامل'})`
+              : `YouTube (${youtubeMode === 'audio' ? 'Audio only' : 'Full video'})`
+            : activeBuiltIn && scene !== 'none'
+              ? lang === 'ar'
+                ? activeBuiltIn.labelAr
+                : activeBuiltIn.labelEn
+              : lang === 'ar'
+                ? 'مشاهد التركيز ورابط يوتيوب'
+                : 'Focus Scenes & YouTube'
+        }
       >
-        {scene === 'youtube' ? (
-          <Play className="w-3.5 h-3.5 text-rose-500 fill-rose-500 shrink-0" />
+        {youtubeMode !== 'off' ? (
+          <Play className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
         ) : activeBuiltIn && scene !== 'none' ? (
-          <span>{activeBuiltIn.icon}</span>
+          <span className="text-xs leading-none">{activeBuiltIn.icon}</span>
         ) : (
-          <ImageIcon className="w-3.5 h-3.5 shrink-0" />
+          <ImageIcon className="w-3.5 h-3.5" />
         )}
-        <span className="hidden sm:inline max-w-[82px] truncate">{triggerLabel}</span>
       </button>
 
       {isOpen && (
-        <div className="absolute top-full mt-2 end-0 w-64 sm:w-72 bg-[var(--card)] border border-[var(--line)] rounded-2xl p-3 shadow-2xl backdrop-blur-2xl z-30 animate-in fade-in zoom-in-95">
+        <div
+          className={`absolute ${placementClass} w-64 sm:w-72 bg-[var(--card)] border border-[var(--line)] rounded-2xl p-3 shadow-2xl backdrop-blur-2xl z-40 animate-in fade-in zoom-in-95`}
+        >
           <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--line)]">
             <span className="text-[11px] font-bold text-[var(--ink)] flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
-              {lang === 'ar' ? 'مشاهد التركيز والخلفية' : 'Focus Scenes & Backdrop'}
+              {lang === 'ar' ? 'الخلفيات المتحركة ويوتيوب' : 'Animated Scenes & YouTube'}
             </span>
             <button
               type="button"
@@ -156,15 +191,43 @@ export const PomodoroSceneMenu: React.FC<PomodoroSceneMenuProps> = ({
                 <span aria-hidden="true">▶️</span>
                 <span>{lang === 'ar' ? 'يوتيوب (Study With Me)' : 'YouTube (Study With Me)'}</span>
               </span>
-              {scene === 'youtube' && (
+              {youtubeMode !== 'off' && (
                 <button
                   type="button"
-                  onClick={() => onSelectScene('none')}
+                  onClick={onStopYouTube}
                   className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
                 >
-                  {lang === 'ar' ? 'إيقاف الفيديو' : 'Stop video'}
+                  {lang === 'ar' ? 'إيقاف اليوتيوب' : 'Stop YouTube'}
                 </button>
               )}
+            </div>
+
+            {/* Dual YouTube play mode pills */}
+            <div className="grid grid-cols-2 gap-1 bg-[var(--bg)] p-0.5 rounded-xl border border-[var(--line)]">
+              <button
+                type="button"
+                onClick={() => handleModePillClick('video')}
+                className={`py-1 px-2 rounded-lg text-[10px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                  pendingMode === 'video'
+                    ? 'bg-indigo-600 text-white shadow-2xs'
+                    : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <span>🎬</span>
+                <span>{lang === 'ar' ? 'فيديو كامل' : 'Full video'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleModePillClick('audio')}
+                className={`py-1 px-2 rounded-lg text-[10px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                  pendingMode === 'audio'
+                    ? 'bg-indigo-600 text-white shadow-2xs'
+                    : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <span>🎧</span>
+                <span>{lang === 'ar' ? 'صوت فقط' : 'Audio only'}</span>
+              </button>
             </div>
 
             <form onSubmit={handleSubmitUrl} className="flex items-center gap-1.5">
@@ -194,7 +257,7 @@ export const PomodoroSceneMenu: React.FC<PomodoroSceneMenuProps> = ({
             {savedVideos.length > 0 && (
               <div className="flex flex-wrap items-center gap-1">
                 {savedVideos.map((vid) => {
-                  const isActiveYt = scene === 'youtube' && activeYouTubeId === vid.id;
+                  const isActiveYt = youtubeMode !== 'off' && activeYouTubeId === vid.id;
                   return (
                     <div
                       key={vid.id}
@@ -206,7 +269,7 @@ export const PomodoroSceneMenu: React.FC<PomodoroSceneMenuProps> = ({
                     >
                       <button
                         type="button"
-                        onClick={() => onApplyYouTube(vid.id, vid.label)}
+                        onClick={() => onApplyYouTube(vid.id, pendingMode, vid.label)}
                         className="hover:text-[var(--ink)] cursor-pointer truncate max-w-[110px]"
                         title={`https://youtu.be/${vid.id}`}
                       >
@@ -227,9 +290,13 @@ export const PomodoroSceneMenu: React.FC<PomodoroSceneMenuProps> = ({
             )}
 
             <p className="text-[10px] text-[var(--ink-faint)] leading-relaxed">
-              {lang === 'ar'
-                ? 'يعمل عبر youtube-nocookie بلا تتبّع — ويُكتم الصوت الداخلي تلقائياً.'
-                : 'Uses youtube-nocookie — internal ambient sound pauses automatically.'}
+              {pendingMode === 'audio'
+                ? lang === 'ar'
+                  ? '🎧 وضع الصوت يحفظ تصميمك وخلفيتك — ويُكتم الصوت الداخلي تلقائياً.'
+                  : '🎧 Audio mode keeps your Time Log design & scene — internal audio pauses.'
+                : lang === 'ar'
+                  ? '🎬 في ملء الشاشة يظهر الفيديو كاملاً والتايمر يعوم فوقه.'
+                  : '🎬 In Fullscreen, the video fills the screen with the timer floating on top.'}
             </p>
           </div>
 

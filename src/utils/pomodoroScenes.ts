@@ -1,18 +1,21 @@
-export type PomodoroSceneId = 'none' | 'rain' | 'stars' | 'aurora' | 'forest' | 'youtube';
+export type PomodoroBackgroundScene = 'none' | 'rain' | 'forest' | 'aurora' | 'stars';
+export type PomodoroSceneId = PomodoroBackgroundScene;
+export type YouTubePlayMode = 'off' | 'audio' | 'video';
 
 export interface PomodoroSceneOption {
-  id: Exclude<PomodoroSceneId, 'youtube'>;
+  id: PomodoroBackgroundScene;
   labelAr: string;
   labelEn: string;
   icon: string;
+  image: string | null;
 }
 
 export const POMODORO_SCENE_OPTIONS: PomodoroSceneOption[] = [
-  { id: 'none', labelAr: 'صافي (بدون خلفية)', labelEn: 'Clean (no scene)', icon: '⬛' },
-  { id: 'rain', labelAr: 'مطر ليلي', labelEn: 'Night rain', icon: '🌧️' },
-  { id: 'stars', labelAr: 'سماء ونجوم', labelEn: 'Starry sky', icon: '🌌' },
-  { id: 'aurora', labelAr: 'شفق هادئ', labelEn: 'Calm aurora', icon: '🌅' },
-  { id: 'forest', labelAr: 'ضباب الغابة', labelEn: 'Forest mist', icon: '🌿' }
+  { id: 'none', labelAr: 'صافي (بدون خلفية)', labelEn: 'Clean (no scene)', icon: '⬛', image: null },
+  { id: 'rain', labelAr: 'مطر على النافذة', labelEn: 'Rainy window', icon: '🌧️', image: '/scenes/rain.jpg' },
+  { id: 'forest', labelAr: 'غابة شتوية', labelEn: 'Winter forest', icon: '❄️', image: '/scenes/forest.jpg' },
+  { id: 'aurora', labelAr: 'مكتب ليلي دافئ', labelEn: 'Cozy night desk', icon: '🕯️', image: '/scenes/aurora.jpg' },
+  { id: 'stars', labelAr: 'سماء ونجوم', labelEn: 'Starry sky', icon: '🌌', image: '/scenes/stars.jpg' }
 ];
 
 export interface SavedYouTubeVideo {
@@ -23,9 +26,11 @@ export interface SavedYouTubeVideo {
 export const SCENE_STORAGE_KEY = 'pomo_scene_v1';
 export const YT_ACTIVE_KEY = 'pomo_youtube_active_v1';
 export const YT_HISTORY_KEY = 'pomo_youtube_history_v1';
+export const YT_MODE_KEY = 'pomo_youtube_mode_v1';
 
 const YT_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
-const VALID_SCENE_IDS = new Set<PomodoroSceneId>(['none', 'rain', 'stars', 'aurora', 'forest', 'youtube']);
+const VALID_SCENE_IDS = new Set<PomodoroBackgroundScene>(['none', 'rain', 'forest', 'aurora', 'stars']);
+const VALID_YT_MODES = new Set<YouTubePlayMode>(['off', 'audio', 'video']);
 const ALLOWED_YT_HOSTS = new Set([
   'youtube.com',
   'www.youtube.com',
@@ -88,23 +93,44 @@ export function buildYouTubeEmbedUrl(videoId: string, opts?: { muted?: boolean }
   return `https://www.youtube-nocookie.com/embed/${safeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&loop=1&playlist=${safeId}${muteParam}`;
 }
 
-export function loadSavedScene(): PomodoroSceneId {
+export function loadSavedScene(): PomodoroBackgroundScene {
   try {
     if (typeof localStorage === 'undefined') return 'none';
-    const raw = localStorage.getItem(SCENE_STORAGE_KEY) as PomodoroSceneId | null;
-    return raw && VALID_SCENE_IDS.has(raw) ? raw : 'none';
+    const raw = localStorage.getItem(SCENE_STORAGE_KEY);
+    if (!raw || raw === 'youtube') return 'none';
+    return VALID_SCENE_IDS.has(raw as PomodoroBackgroundScene) ? (raw as PomodoroBackgroundScene) : 'none';
   } catch {
     return 'none';
   }
 }
 
-export function saveScene(scene: PomodoroSceneId): void {
+export function saveScene(scene: PomodoroBackgroundScene): void {
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(SCENE_STORAGE_KEY, scene);
     }
   } catch {
     // Ignore storage errors in restricted browsing contexts
+  }
+}
+
+export function loadYouTubeMode(): YouTubePlayMode {
+  try {
+    if (typeof localStorage === 'undefined') return 'off';
+    const raw = localStorage.getItem(YT_MODE_KEY) as YouTubePlayMode | null;
+    return raw && VALID_YT_MODES.has(raw) ? raw : 'off';
+  } catch {
+    return 'off';
+  }
+}
+
+export function saveYouTubeMode(mode: YouTubePlayMode): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(YT_MODE_KEY, mode);
+    }
+  } catch {
+    // Ignore storage errors
   }
 }
 
