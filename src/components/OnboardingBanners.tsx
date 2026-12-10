@@ -47,13 +47,13 @@ export const OnboardingBanners: React.FC<OnboardingBannersProps> = ({
             <div className="min-w-0">
               <p className="text-xs sm:text-sm font-bold text-[var(--ink)] leading-snug">
                 {ar
-                  ? 'سجّل ما أنجزته في ساعتك الآن — الحفظ تلقائي بدون تسجيل'
-                  : 'Log what you worked on this hour — auto-saved with no sign-in needed'}
+                  ? 'ابدأ فوراً بدون تسجيل — شغلك يُحفظ هنا تلقائياً'
+                  : 'Start immediately with no sign-in — saved automatically here'}
               </p>
               <p className="text-[11px] text-[var(--ink-soft)] mt-0.5">
                 {ar
-                  ? 'بعد الكتابة اضغط Enter لاختيار التصنيف، أو استخدم مؤقت بومودورو للتركيز.'
-                  : 'Press Enter after typing to pick a category, or start the Pomodoro timer.'}
+                  ? 'اضغط Enter بعد الكتابة للتصنيف، وسجّل دخولك متى ما حبيت لمزامنة بياناتك على كل أجهزتك وحمايتها سحابياً ☁️'
+                  : 'Press Enter after typing to tag, and sign in anytime to back up & sync across all your devices ☁️'}
               </p>
             </div>
           </div>

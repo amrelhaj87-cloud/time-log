@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { TagCode, WeekData } from '../../types';
-import { TAGS_CONFIG, STRINGS, DAY_ABBR_EN, MONTH_NAMES, DAY_NAMES } from '../../constants/config';
+import { ArabicMonthStyle, TagCode, WeekData } from '../../types';
+import { TAGS_CONFIG, STRINGS, DAY_ABBR_EN, DAY_NAMES, getMonthNames } from '../../constants/config';
 import { addDays, isoDate } from '../../utils/dateUtils';
 import { collectUserMergedDays, shiftYearMonth } from '../../utils/monthStats';
 import {
@@ -23,6 +23,7 @@ interface ChartsModalProps {
   activeHoursKeys: string[];
   hideSleepTag?: boolean;
   uid?: string | null;
+  arabicMonthStyle?: ArabicMonthStyle;
   lang: 'ar' | 'en';
 }
 
@@ -34,6 +35,7 @@ export const ChartsModal: React.FC<ChartsModalProps> = ({
   activeHoursKeys,
   hideSleepTag = false,
   uid = null,
+  arabicMonthStyle = 'gregorian',
   lang
 }) => {
   const [activeTab, setActiveTab] = useState<'week' | 'month'>('week');
@@ -406,7 +408,7 @@ export const ChartsModal: React.FC<ChartsModalProps> = ({
                     </button>
 
                     <h4 className="font-bold text-sm text-[var(--ink)] min-w-[110px] text-center">
-                      {MONTH_NAMES[lang][monthStats.targetMonth]} {monthStats.targetYear}
+                      {getMonthNames(lang, arabicMonthStyle)[monthStats.targetMonth]} {monthStats.targetYear}
                     </h4>
 
                     <button

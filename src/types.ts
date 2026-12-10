@@ -57,6 +57,8 @@ export type WeekStartDay = 'saturday' | 'sunday' | 'monday';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type ThemePalette = 'classic' | 'ocean' | 'forest' | 'newsprint' | 'terminal' | 'kraft';
 export type FontFamilyId = 'cairo' | 'plex' | 'readex' | 'hand';
+export type ClockStyle = 'digital' | 'analog';
+export type ArabicMonthStyle = 'gregorian' | 'levantine';
 
 export type TagTargets = Record<'E' | 'V' | 'R' | 'S' | 'SC', number>;
 

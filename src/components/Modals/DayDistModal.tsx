@@ -1,6 +1,6 @@
 import React from 'react';
-import { TagCode, TagTargets } from '../../types';
-import { TAGS_CONFIG, STRINGS, DAY_NAMES, MONTH_NAMES } from '../../constants/config';
+import { ArabicMonthStyle, TagCode, TagTargets } from '../../types';
+import { TAGS_CONFIG, STRINGS, DAY_NAMES, getMonthNames } from '../../constants/config';
 import { X, PieChart } from 'lucide-react';
 
 interface DayDistModalProps {
@@ -14,6 +14,7 @@ interface DayDistModalProps {
   loggedTotal: number;
   hideSleepTag?: boolean;
   tagTargets?: TagTargets;
+  arabicMonthStyle?: ArabicMonthStyle;
   lang: 'ar' | 'en';
 }
 
@@ -28,6 +29,7 @@ export const DayDistModal: React.FC<DayDistModalProps> = ({
   loggedTotal,
   hideSleepTag = false,
   tagTargets,
+  arabicMonthStyle = 'gregorian',
   lang
 }) => {
   const t = STRINGS[lang];
@@ -35,7 +37,7 @@ export const DayDistModal: React.FC<DayDistModalProps> = ({
   if (!isOpen) return null;
 
   const dayName = DAY_NAMES[lang][currentDate.getDay()];
-  const monthName = MONTH_NAMES[lang][currentDate.getMonth()];
+  const monthName = getMonthNames(lang, arabicMonthStyle)[currentDate.getMonth()];
   const dateTitle = `${dayName}، ${currentDate.getDate()} ${monthName} ${currentDate.getFullYear()}`;
 
   const allCategories: Array<{ key: string; label: string; count: number; color: string }> = [

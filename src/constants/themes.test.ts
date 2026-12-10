@@ -8,6 +8,7 @@ import {
   isThemePalette,
   normalizeThemePalette
 } from './themes';
+import { getMonthNames, LEVANTINE_MONTH_NAMES_AR, TAGS_CONFIG } from './config';
 
 describe('themes & fonts definitions', () => {
   it('defines 6 themes each with bilingual label and styleTag', () => {
@@ -47,5 +48,14 @@ describe('themes & fonts definitions', () => {
     expect(isFontFamily('hand')).toBe(true);
     expect(isFontFamily('comic-sans')).toBe(false);
     expect(isFontFamily(123)).toBe(false);
+  });
+
+  it('returns Gregorian, Levantine, and English month lists and clear R/SC labels', () => {
+    expect(getMonthNames('ar', 'gregorian')[0]).toBe('يناير');
+    expect(getMonthNames('ar', 'levantine')).toEqual(LEVANTINE_MONTH_NAMES_AR);
+    expect(getMonthNames('ar', 'levantine')[5]).toBe('حزيران');
+    expect(getMonthNames('en', 'levantine')[0]).toBe('January');
+    expect(TAGS_CONFIG.R.fullTitle.ar).toContain('الراحة والترفيه');
+    expect(TAGS_CONFIG.SC.fullTitle.ar).toContain('الصحة والعناية');
   });
 });

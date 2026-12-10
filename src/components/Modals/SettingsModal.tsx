@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Settings, X } from 'lucide-react';
 import {
   AgeDisplayOpt,
+  ArabicMonthStyle,
+  ClockStyle,
   FontFamilyId,
   SleepSettings,
   TagTargets,
@@ -74,6 +76,10 @@ interface SettingsModalProps {
   onChangeThemePalette?: (palette: ThemePalette) => void;
   fontFamily?: FontFamilyId;
   onChangeFontFamily?: (font: FontFamilyId) => void;
+  clockStyle?: ClockStyle;
+  onChangeClockStyle?: (style: ClockStyle) => void;
+  arabicMonthStyle?: ArabicMonthStyle;
+  onChangeArabicMonthStyle?: (style: ArabicMonthStyle) => void;
   lang: 'ar' | 'en';
   onToggleLang: () => void;
 }
@@ -130,6 +136,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onChangeThemePalette,
   fontFamily = DEFAULT_FONT_FAMILY,
   onChangeFontFamily,
+  clockStyle = 'digital',
+  onChangeClockStyle,
+  arabicMonthStyle = 'gregorian',
+  onChangeArabicMonthStyle,
   lang,
   onToggleLang
 }) => {
@@ -196,6 +206,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   onChangeThemePalette={onChangeThemePalette}
                   fontFamily={fontFamily}
                   onChangeFontFamily={onChangeFontFamily}
+                  clockStyle={clockStyle}
+                  onChangeClockStyle={onChangeClockStyle}
+                  arabicMonthStyle={arabicMonthStyle}
+                  onChangeArabicMonthStyle={onChangeArabicMonthStyle}
                   soundEnabled={soundEnabled}
                   onChangeSoundEnabled={setSoundEnabled}
                   lang={lang}

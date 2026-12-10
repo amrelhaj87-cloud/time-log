@@ -404,3 +404,86 @@
     height: 100% !important;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Theme-Aware Scrollbar, Header Bar & Clock Pill
+ * ───────────────────────────────────────────────────────────────────────────── */
+html {
+  scrollbar-color: var(--line) var(--bg);
+  scrollbar-width: thin;
+}
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-faint);
+}
+
+:root[data-palette="newsprint"] ::-webkit-scrollbar-thumb,
+:root[data-palette="terminal"] ::-webkit-scrollbar-thumb {
+  border-radius: 0;
+  border-width: 1px;
+}
+
+:root[data-palette="ocean"] .app-clock-pill,
+:root[data-palette="forest"] .app-clock-pill {
+  background-color: var(--card-subtle);
+  border-color: var(--line);
+  color: var(--teal-dark);
+  box-shadow: 0 4px 14px -8px rgba(12, 59, 82, 0.25);
+}
+
+:root[data-palette="newsprint"] .app-header {
+  border-bottom: 3px double var(--ink);
+}
+:root[data-palette="newsprint"] .app-header button,
+:root[data-palette="newsprint"] .app-clock-pill {
+  border-radius: 3px;
+}
+:root[data-palette="newsprint"] .app-clock-pill {
+  background-color: var(--card);
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 rgba(18, 17, 15, 0.8);
+}
+:root.dark[data-palette="newsprint"] .app-clock-pill {
+  border-color: var(--line);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.85);
+}
+
+:root[data-palette="terminal"] .app-header {
+  border-bottom: 1px dashed var(--line);
+}
+:root[data-palette="terminal"] .app-header button,
+:root[data-palette="terminal"] .app-clock-pill {
+  border-radius: 3px;
+}
+:root[data-palette="terminal"] .app-clock-pill {
+  background-color: var(--card);
+  border-color: var(--line);
+  color: var(--teal-dark);
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-palette="kraft"] .app-header {
+  border-bottom: 1.5px solid var(--line);
+}
+:root[data-palette="kraft"] .app-header button,
+:root[data-palette="kraft"] .app-clock-pill {
+  border-radius: 5px;
+}
+:root[data-palette="kraft"] .app-clock-pill {
+  background-color: var(--card);
+  border-color: var(--line);
+  color: var(--ink);
+}

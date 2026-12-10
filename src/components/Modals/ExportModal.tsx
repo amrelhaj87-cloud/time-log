@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
-import { WeekData, SleepSettings } from '../../types';
-import { STRINGS, HOUR_LABELS, HOURS_LIST, TAGS_CONFIG, DAY_NAMES, MONTH_NAMES, APP_VERSION } from '../../constants/config';
+import { ArabicMonthStyle, WeekData, SleepSettings } from '../../types';
+import { STRINGS, HOUR_LABELS, HOURS_LIST, TAGS_CONFIG, DAY_NAMES, APP_VERSION, getMonthNames } from '../../constants/config';
 import { isoDate, emptyDay } from '../../utils/dateUtils';
 import {
   gatherFullBackup,
@@ -39,6 +39,7 @@ interface ExportModalProps {
   onImportFullBackup?: (backup: FullBackup) => void;
   /** Current logged-in user uid (null = guest) */
   uid?: string | null;
+  arabicMonthStyle?: ArabicMonthStyle;
   lang: 'ar' | 'en';
 }
 
@@ -52,6 +53,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   onImportBackup,
   onImportFullBackup,
   uid = null,
+  arabicMonthStyle = 'gregorian',
   lang
 }) => {
   const [copiedText, setCopiedText] = useState(false);
@@ -66,7 +68,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const dateStr = isoDate(currentDate);
   const currentDay = weekData.days[dateStr] || emptyDay();
   const dayName = DAY_NAMES[lang][currentDate.getDay()];
-  const monthName = MONTH_NAMES[lang][currentDate.getMonth()];
+  const monthName = getMonthNames(lang, arabicMonthStyle)[currentDate.getMonth()];
   const formattedFullDate = `${dayName}، ${currentDate.getDate()} ${monthName} ${currentDate.getFullYear()}`;
 
   // 1. Clean Print for Current Day or Full Week

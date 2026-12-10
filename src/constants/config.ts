@@ -1,4 +1,4 @@
-import { TagCode, TagDefinition, PeriodDefinition, TagTargets } from '../types';
+import { ArabicMonthStyle, TagCode, TagDefinition, PeriodDefinition, TagTargets } from '../types';
 
 export const APP_VERSION = 'v6.1';
 
@@ -70,8 +70,8 @@ export const TAGS_CONFIG: Record<TagCode, TagDefinition> = {
   },
   'R': {
     code: 'R',
-    fullTitle: { ar: 'Recovery (التعافي والترويح)', en: 'Recovery & Rest' },
-    desc: { ar: 'الراحة والاستجمام والأنشطة الاجتماعية والترفيهية', en: 'Rest, relaxation and recreation' },
+    fullTitle: { ar: 'Rest & Fun (الراحة والترفيه)', en: 'Rest & Fun' },
+    desc: { ar: 'الراحة والاستجمام والترفيه والخروج مع الأصحاب والهوايات لتجديد نشاطك', en: 'Rest, leisure, hobbies, socializing and recharging your energy' },
     color: 'var(--blue)',
     bgTint: 'var(--blue-tint)'
   },
@@ -84,8 +84,8 @@ export const TAGS_CONFIG: Record<TagCode, TagDefinition> = {
   },
   'SC': {
     code: 'SC',
-    fullTitle: { ar: 'Self-Care (الرعاية الذاتية)', en: 'Self-Care & Health' },
-    desc: { ar: 'الرياضة والتغذية والصحة الجسدية والنفسية', en: 'Exercise, nutrition and personal health' },
+    fullTitle: { ar: 'Self-Care (الصحة والعناية بالنفس)', en: 'Self-Care & Health' },
+    desc: { ar: 'الرياضة والتغذية والنوم والصحة الجسدية والنفسية والروحية (بما فيها التأمل وجلسات الدعم الشخصي)', en: 'Exercise, nutrition, sleep, and physical, mental & spiritual well-being' },
     color: 'var(--sc-color)',
     bgTint: 'var(--teal-tint)'
   },
@@ -102,9 +102,9 @@ export const TAG_SHORT_LABELS: Record<TagCode, Record<'ar' | 'en', string>> = {
   '': { ar: 'عام', en: 'None' },
   'E': { ar: 'الكسب', en: 'Work' },
   'V': { ar: 'الرؤية', en: 'Vision' },
-  'R': { ar: 'التعافي', en: 'Rest' },
+  'R': { ar: 'الراحة', en: 'Rest' },
   'S': { ar: 'الخدمة', en: 'Service' },
-  'SC': { ar: 'الرعاية', en: 'Care' },
+  'SC': { ar: 'الصحة', en: 'Care' },
   'SL': { ar: 'النوم', en: 'Sleep' },
 };
 
@@ -134,6 +134,26 @@ export const MONTH_NAMES: Record<'ar' | 'en', string[]> = {
   ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 };
+
+export const LEVANTINE_MONTH_NAMES_AR: string[] = [
+  'كانون الثاني',
+  'شباط',
+  'آذار',
+  'نيسان',
+  'أيار',
+  'حزيران',
+  'تموز',
+  'آب',
+  'أيلول',
+  'تشرين الأول',
+  'تشرين الثاني',
+  'كانون الأول'
+];
+
+export function getMonthNames(lang: 'ar' | 'en', arabicMonthStyle: ArabicMonthStyle = 'gregorian'): string[] {
+  if (lang === 'en') return MONTH_NAMES.en;
+  return arabicMonthStyle === 'levantine' ? LEVANTINE_MONTH_NAMES_AR : MONTH_NAMES.ar;
+}
 
 export const STRINGS = {
   ar: {

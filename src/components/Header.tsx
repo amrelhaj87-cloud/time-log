@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { User } from 'firebase/auth';
-import { WeekStartDay, ThemeMode, AgeDisplayOpt } from '../types';
-import { STRINGS, DAY_NAMES, MONTH_NAMES, DAY_ABBR_EN } from '../constants/config';
+import { ArabicMonthStyle, ClockStyle, WeekStartDay, ThemeMode, AgeDisplayOpt } from '../types';
+import { STRINGS, DAY_NAMES, DAY_ABBR_EN, getMonthNames } from '../constants/config';
 import { focusCurrentHourInput } from '../utils/dateUtils';
 import {
   Calendar,
@@ -44,6 +44,8 @@ interface HeaderProps {
   isDarkEffective?: boolean;
   onCycleThemeMode?: () => void;
   lang: 'ar' | 'en';
+  clockStyle?: ClockStyle;
+  arabicMonthStyle?: ArabicMonthStyle;
   onToggleLang: () => void;
   saveStatus: string;
   onOpenTodoInbox?: () => void;
@@ -65,6 +67,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSignOut,
   onOpenSettings,
   lang,
+  clockStyle = 'digital',
+  arabicMonthStyle = 'gregorian',
   onOpenTodoInbox,
   todoCount,
   onOpenSearch
@@ -73,6 +77,10 @@ export const Header: React.FC<HeaderProps> = ({
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [calendarViewDate, setCalendarViewDate] = useState(() => new Date(currentDate));
   const [liveTime, setLiveTime] = useState('');
+  const [nowParts, setNowParts] = useState(() => {
+    const d = new Date();
+    return { h: d.getHours(), m: d.getMinutes(), s: d.getSeconds() };
+  });
   const [isOnline, setIsOnline] = useState(true);
   const menuRef = useRef<HTMLDivElement>(null);
   const datePickerRef = useRef<HTMLDivElement>(null);
@@ -94,6 +102,7 @@ export const Header: React.FC<HeaderProps> = ({
   useEffect(() => {
     const update = () => {
       const now = new Date();
+      setNowParts({ h: now.getHours(), m: now.getMinutes(), s: now.getSeconds() });
       let h = now.getHours();
       const m = String(now.getMinutes()).padStart(2, '0');
       let ampm = '';
@@ -131,8 +140,9 @@ export const Header: React.FC<HeaderProps> = ({
   }, [menuOpen, datePickerOpen]);
 
   // Format current date label (Full day name + Month name)
+  const monthNames = getMonthNames(lang, arabicMonthStyle);
   const dayName = DAY_NAMES[lang][currentDate.getDay()];
-  const monthName = MONTH_NAMES[lang][currentDate.getMonth()];
+  const monthName = monthNames[currentDate.getMonth()];
   const dNum = currentDate.getDate();
   const yNum = currentDate.getFullYear();
   const dateStr =
@@ -204,7 +214,7 @@ export const Header: React.FC<HeaderProps> = ({
   const t = STRINGS[lang];
 
   return (
-    <header className="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2.5 md:gap-x-3 md:gap-y-2 pb-3 mb-4 border-b border-[var(--line)] w-full min-w-0 select-none">
+    <header className="app-header flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2.5 md:gap-x-3 md:gap-y-2 pb-3 mb-4 border-b border-[var(--line)] w-full min-w-0 select-none">
       {/* Top Row on Mobile / Brand on Desktop */}
       <div className="flex flex-wrap items-center justify-between gap-2 w-full md:w-auto shrink-0">
         {/* Brand */}
@@ -336,7 +346,7 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
 
                 <div className="font-bold text-sm text-[var(--ink)] flex items-center gap-1">
-                  <span>{MONTH_NAMES[lang][calMonth]}</span>
+                  <span>{monthNames[calMonth]}</span>
                   <span className="text-indigo-600 dark:text-indigo-400 font-mono">{calYear}</span>
                 </div>
 
@@ -501,14 +511,64 @@ export const Header: React.FC<HeaderProps> = ({
           </span>
         </button>
 
-        {/* Unified Real-time Live Clock */}
-        <div
-          className="bg-indigo-50/90 dark:bg-indigo-950/50 border border-indigo-200/90 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-mono font-bold shadow-xs flex items-center gap-1.5 select-none shrink-0 ring-1 ring-indigo-500/10"
-          title={lang === 'ar' ? 'الوقت الحالي المباشر' : 'Current Live Time'}
-        >
-          <Clock className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-          <span className="tracking-tight whitespace-nowrap text-[11px] sm:text-xs">{liveTime}</span>
-        </div>
+        {/* Unified Real-time Live Clock (Digital or Analog) */}
+        {clockStyle === 'analog' ? (
+          <div
+            className="app-clock-pill bg-indigo-50/90 dark:bg-indigo-950/50 border border-indigo-200/90 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 px-2 py-1 rounded-xl shadow-xs flex items-center gap-1.5 select-none shrink-0 ring-1 ring-indigo-500/10"
+            title={`${lang === 'ar' ? 'الوقت الحالي المباشر' : 'Current Live Time'}: ${liveTime}`}
+            aria-label={liveTime}
+          >
+            <svg width="24" height="24" viewBox="0 0 32 32" className="shrink-0" aria-hidden="true">
+              <circle cx="16" cy="16" r="14" fill="var(--card)" fillOpacity="0.65" stroke="currentColor" strokeWidth="1.8" />
+              <line x1="16" y1="3.5" x2="16" y2="5.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <line x1="16" y1="26.2" x2="16" y2="28.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <line x1="3.5" y1="16" x2="5.8" y2="16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <line x1="26.2" y1="16" x2="28.5" y2="16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <line
+                x1="16"
+                y1="16"
+                x2="16"
+                y2="8.8"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                transform={`rotate(${((nowParts.h % 12) + nowParts.m / 60) * 30} 16 16)`}
+              />
+              <line
+                x1="16"
+                y1="16"
+                x2="16"
+                y2="5.6"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                transform={`rotate(${(nowParts.m + nowParts.s / 60) * 6} 16 16)`}
+              />
+              <line
+                x1="16"
+                y1="18.2"
+                x2="16"
+                y2="4.6"
+                stroke="var(--teal)"
+                strokeWidth="1"
+                strokeLinecap="round"
+                transform={`rotate(${nowParts.s * 6} 16 16)`}
+              />
+              <circle cx="16" cy="16" r="1.6" fill="currentColor" />
+            </svg>
+            <span className="font-mono font-bold text-[10px] tracking-tight opacity-75 hidden sm:inline">
+              {liveTime.split(' ')[1] || ''}
+            </span>
+          </div>
+        ) : (
+          <div
+            className="app-clock-pill bg-indigo-50/90 dark:bg-indigo-950/50 border border-indigo-200/90 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-mono font-bold shadow-xs flex items-center gap-1.5 select-none shrink-0 ring-1 ring-indigo-500/10"
+            title={lang === 'ar' ? 'الوقت الحالي المباشر' : 'Current Live Time'}
+          >
+            <Clock className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <span className="tracking-tight whitespace-nowrap text-[11px] sm:text-xs">{liveTime}</span>
+          </div>
+        )}
 
         {/* Offline Mode Badge */}
         {!isOnline && (

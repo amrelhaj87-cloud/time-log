@@ -1,8 +1,8 @@
 import React from 'react';
-import { Globe, Laptop, Moon, Sun, Type, Volume2 } from 'lucide-react';
+import { CalendarDays, Clock, Globe, Laptop, Moon, Sun, Type, Volume2 } from 'lucide-react';
 import { STRINGS } from '../../constants/config';
 import { DEFAULT_FONT_FAMILY, FONT_FAMILIES, THEME_PALETTES } from '../../constants/themes';
-import { FontFamilyId, ThemeMode, ThemePalette } from '../../types';
+import { ArabicMonthStyle, ClockStyle, FontFamilyId, ThemeMode, ThemePalette } from '../../types';
 import { soundManager } from '../../utils/soundEffects';
 import { SettingsSwitch } from './SettingsSwitch';
 
@@ -14,6 +14,10 @@ interface AppearanceAndSoundRowsProps {
   onChangeThemePalette?: (palette: ThemePalette) => void;
   fontFamily?: FontFamilyId;
   onChangeFontFamily?: (font: FontFamilyId) => void;
+  clockStyle?: ClockStyle;
+  onChangeClockStyle?: (style: ClockStyle) => void;
+  arabicMonthStyle?: ArabicMonthStyle;
+  onChangeArabicMonthStyle?: (style: ArabicMonthStyle) => void;
   soundEnabled: boolean;
   onChangeSoundEnabled: (enabled: boolean) => void;
   lang: 'ar' | 'en';
@@ -32,6 +36,10 @@ export const AppearanceAndSoundRows: React.FC<AppearanceAndSoundRowsProps> = ({
   onChangeThemePalette,
   fontFamily = DEFAULT_FONT_FAMILY,
   onChangeFontFamily,
+  clockStyle = 'digital',
+  onChangeClockStyle,
+  arabicMonthStyle = 'gregorian',
+  onChangeArabicMonthStyle,
   soundEnabled,
   onChangeSoundEnabled,
   lang,
@@ -223,6 +231,40 @@ export const AppearanceAndSoundRows: React.FC<AppearanceAndSoundRowsProps> = ({
             </div>
           </div>
         )}
+
+        {/* Clock style toggle (Digital vs Analog watch) */}
+        {onChangeClockStyle && (
+          <div className="flex flex-col gap-1.5 pt-1">
+            <span className="font-bold text-xs text-[var(--ink)] flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <span>{lang === 'ar' ? 'شكل الساعة في الهيدر' : 'Header clock style'}</span>
+            </span>
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => onChangeClockStyle('digital')}
+                className={`rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition-all select-none ${
+                  clockStyle === 'digital'
+                    ? 'border-indigo-600 ring-2 ring-indigo-500/30 bg-[var(--card)] font-bold text-[var(--ink)]'
+                    : 'border-[var(--line)] bg-[var(--card)] text-[var(--ink-soft)] hover:border-[var(--ink-faint)]'
+                }`}
+              >
+                {lang === 'ar' ? 'رقمية (12:30)' : 'Digital (12:30)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeClockStyle('analog')}
+                className={`rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition-all select-none ${
+                  clockStyle === 'analog'
+                    ? 'border-indigo-600 ring-2 ring-indigo-500/30 bg-[var(--card)] font-bold text-[var(--ink)]'
+                    : 'border-[var(--line)] bg-[var(--card)] text-[var(--ink-soft)] hover:border-[var(--ink-faint)]'
+                }`}
+              >
+                {lang === 'ar' ? 'عقارب (أنالوج)' : 'Analog watch'}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Language Switch Toggle */}
@@ -242,6 +284,49 @@ export const AppearanceAndSoundRows: React.FC<AppearanceAndSoundRowsProps> = ({
         </div>
         <SettingsSwitch checked={lang === 'en'} onChange={() => onToggleLang()} />
       </div>
+
+      {/* Arabic Month Naming Toggle (only shown in Arabic UI) */}
+      {lang === 'ar' && onChangeArabicMonthStyle && (
+        <div className="bg-[var(--bg)] border border-[var(--line)] rounded-xl p-3 flex flex-col gap-2 shadow-xs">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-lg bg-[var(--card)] border border-[var(--line)] text-indigo-600 dark:text-indigo-400 shrink-0">
+              <CalendarDays className="w-4 h-4" />
+            </div>
+            <div>
+              <span className="font-bold text-xs text-[var(--ink)] block">أسماء الشهور العربية</span>
+              <span className="text-[11px] text-[var(--ink-soft)]">
+                {arabicMonthStyle === 'levantine'
+                  ? 'شامية / سريانية (كانون، شباط، حزيران، آب...)'
+                  : 'مصرية / دولية (يناير، فبراير، يونيو، أغسطس...)'}
+              </span>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => onChangeArabicMonthStyle('gregorian')}
+              className={`rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition-all select-none ${
+                arabicMonthStyle === 'gregorian'
+                  ? 'border-indigo-600 ring-2 ring-indigo-500/30 bg-[var(--card)] font-bold text-[var(--ink)]'
+                  : 'border-[var(--line)] bg-[var(--card)] text-[var(--ink-soft)] hover:border-[var(--ink-faint)]'
+              }`}
+            >
+              يناير، فبراير، مارس...
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeArabicMonthStyle('levantine')}
+              className={`rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition-all select-none ${
+                arabicMonthStyle === 'levantine'
+                  ? 'border-indigo-600 ring-2 ring-indigo-500/30 bg-[var(--card)] font-bold text-[var(--ink)]'
+                  : 'border-[var(--line)] bg-[var(--card)] text-[var(--ink-soft)] hover:border-[var(--ink-faint)]'
+              }`}
+            >
+              كانون، شباط، حزيران...
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Timer Chime Sound Toggle */}
       <div className="bg-[var(--bg)] border border-[var(--line)] rounded-xl p-3.5 flex items-center justify-between shadow-xs">

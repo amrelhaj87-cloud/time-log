@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { db, doc, setDoc } from '../services/firebase';
-import type { FontFamilyId, ThemeMode, ThemePalette } from '../types';
+import type { ArabicMonthStyle, ClockStyle, FontFamilyId, ThemeMode, ThemePalette } from '../types';
 import {
   DEFAULT_FONT_FAMILY,
   DEFAULT_THEME_PALETTE,
@@ -153,6 +153,50 @@ export function useTheme(currentUser: { uid: string } | null) {
     else root.dataset.font = fontFamily;
   }, [fontFamily]);
 
+  // Clock display style (digital vs analog watch)
+  const [clockStyle, setClockStyleState] = useState<ClockStyle>(() => {
+    return localStorage.getItem('clockStyle') === 'analog' ? 'analog' : 'digital';
+  });
+
+  const setClockStyle = useCallback((style: unknown) => {
+    if (style !== 'digital' && style !== 'analog') return;
+    setClockStyleState(style);
+    localStorage.setItem('clockStyle', style);
+  }, []);
+
+  const handleChangeClockStyle = useCallback(
+    (style: ClockStyle) => {
+      setClockStyle(style);
+      if (db && currentUser) {
+        const docRef = doc(db, 'users', currentUser.uid, 'settings', 'preferences');
+        setDoc(docRef, { clockStyle: style, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+      }
+    },
+    [setClockStyle, currentUser]
+  );
+
+  // Arabic month naming style (Gregorian: يناير/فبراير vs Levantine: كانون/شباط)
+  const [arabicMonthStyle, setArabicMonthStyleState] = useState<ArabicMonthStyle>(() => {
+    return localStorage.getItem('arabicMonthStyle') === 'levantine' ? 'levantine' : 'gregorian';
+  });
+
+  const setArabicMonthStyle = useCallback((style: unknown) => {
+    if (style !== 'gregorian' && style !== 'levantine') return;
+    setArabicMonthStyleState(style);
+    localStorage.setItem('arabicMonthStyle', style);
+  }, []);
+
+  const handleChangeArabicMonthStyle = useCallback(
+    (style: ArabicMonthStyle) => {
+      setArabicMonthStyle(style);
+      if (db && currentUser) {
+        const docRef = doc(db, 'users', currentUser.uid, 'settings', 'preferences');
+        setDoc(docRef, { arabicMonthStyle: style, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+      }
+    },
+    [setArabicMonthStyle, currentUser]
+  );
+
   return {
     themeMode,
     setThemeMode,
@@ -165,6 +209,12 @@ export function useTheme(currentUser: { uid: string } | null) {
     handleChangeThemePalette,
     fontFamily,
     setFontFamily,
-    handleChangeFontFamily
+    handleChangeFontFamily,
+    clockStyle,
+    setClockStyle,
+    handleChangeClockStyle,
+    arabicMonthStyle,
+    setArabicMonthStyle,
+    handleChangeArabicMonthStyle
   };
 }

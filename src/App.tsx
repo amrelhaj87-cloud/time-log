@@ -140,7 +140,13 @@ export default function App() {
     handleChangeThemePalette,
     fontFamily,
     setFontFamily,
-    handleChangeFontFamily
+    handleChangeFontFamily,
+    clockStyle,
+    setClockStyle,
+    handleChangeClockStyle,
+    arabicMonthStyle,
+    setArabicMonthStyle,
+    handleChangeArabicMonthStyle
   } = useTheme(currentUser);
 
   // 4. Sleep Window State (extracted to useSleepWindow).
@@ -363,6 +369,8 @@ export default function App() {
               setThemeMode,
               setThemePalette,
               setFontFamily,
+              setClockStyle,
+              setArabicMonthStyle,
               setIsDetailedView,
               setDevToolsEnabled,
               setShowAgeBadge,
@@ -1073,6 +1081,8 @@ export default function App() {
         isDarkEffective={isDarkEffective}
         onCycleThemeMode={handleCycleThemeMode}
         lang={lang}
+        clockStyle={clockStyle}
+        arabicMonthStyle={arabicMonthStyle}
         onToggleLang={() => {
           const next = lang === 'ar' ? 'en' : 'ar';
           setLang(next);
@@ -1303,6 +1313,10 @@ export default function App() {
         onChangeThemePalette={handleChangeThemePalette}
         fontFamily={fontFamily}
         onChangeFontFamily={handleChangeFontFamily}
+        clockStyle={clockStyle}
+        onChangeClockStyle={handleChangeClockStyle}
+        arabicMonthStyle={arabicMonthStyle}
+        onChangeArabicMonthStyle={handleChangeArabicMonthStyle}
         lang={lang}
         onToggleLang={() => {
           const next = lang === 'ar' ? 'en' : 'ar';
@@ -1335,6 +1349,7 @@ export default function App() {
         loggedTotal={activeLoggedCount}
         hideSleepTag={sleepSettings.enabled}
         tagTargets={tagTargets}
+        arabicMonthStyle={arabicMonthStyle}
         lang={lang}
       />
 
@@ -1346,6 +1361,7 @@ export default function App() {
         activeHoursKeys={activeHoursKeys}
         hideSleepTag={sleepSettings.enabled}
         uid={currentUser?.uid ?? null}
+        arabicMonthStyle={arabicMonthStyle}
         lang={lang}
       />
 
@@ -1368,6 +1384,7 @@ export default function App() {
         activeHoursKeys={activeHoursKeys}
         sleepSettings={sleepSettings}
         uid={currentUser?.uid ?? null}
+        arabicMonthStyle={arabicMonthStyle}
         onImportBackup={(imported) => {
           setWeekData(imported);
           saveWeekData(imported, weekStart, currentUser, true);
@@ -1391,6 +1408,8 @@ export default function App() {
               if (prefs.themeMode) setThemeMode(prefs.themeMode);
               if (prefs.themePalette) setThemePalette(prefs.themePalette);
               if (prefs.fontFamily) setFontFamily(prefs.fontFamily);
+              if (prefs.clockStyle) setClockStyle(prefs.clockStyle);
+              if (prefs.arabicMonthStyle) setArabicMonthStyle(prefs.arabicMonthStyle);
               if (prefs.lang) setLang(prefs.lang);
               if (prefs.birthDate) setUserBirthDate(prefs.birthDate);
               if (prefs.ageDisplayOpt) setAgeDisplayOpt(prefs.ageDisplayOpt);

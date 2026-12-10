@@ -13,7 +13,7 @@
  *   4. Bump CURRENT_SCHEMA_VERSION and add a migration block in `migrateBackupIfNeeded()`.
  */
 
-import { WeekData, TodoItem, SleepSettings, AgeDisplayOpt, WeekStartDay, ThemeMode, ThemePalette, FontFamilyId, TagTargets } from '../types';
+import { ArabicMonthStyle, ClockStyle, WeekData, TodoItem, SleepSettings, AgeDisplayOpt, WeekStartDay, ThemeMode, ThemePalette, FontFamilyId, TagTargets } from '../types';
 import { DEFAULT_TAG_TARGETS } from '../constants/config';
 import { DEFAULT_THEME_PALETTE, normalizeThemePalette } from '../constants/themes';
 
@@ -33,6 +33,9 @@ export interface BackupPreferences {
   themePalette?: ThemePalette;
   /** Added in v6.0; absent in older backups. */
   fontFamily?: FontFamilyId;
+  /** Added in v6.1; absent in older backups. */
+  clockStyle?: ClockStyle;
+  arabicMonthStyle?: ArabicMonthStyle;
   lang: 'ar' | 'en';
   birthDate: string;
   ageDisplayOpt: AgeDisplayOpt;
@@ -132,6 +135,8 @@ export function gatherFullBackup(uid: string | null, appVersion: string): FullBa
     themeMode: (localStorage.getItem('themeMode') as ThemeMode) || 'light',
     themePalette: normalizeThemePalette(localStorage.getItem('themePalette')) || DEFAULT_THEME_PALETTE,
     fontFamily: (localStorage.getItem('fontFamily') as FontFamilyId) || 'cairo',
+    clockStyle: localStorage.getItem('clockStyle') === 'analog' ? 'analog' : 'digital',
+    arabicMonthStyle: localStorage.getItem('arabicMonthStyle') === 'levantine' ? 'levantine' : 'gregorian',
     lang: (localStorage.getItem('lang') as 'ar' | 'en') || 'ar',
     birthDate: localStorage.getItem('userBirthDate') || '',
     ageDisplayOpt: (localStorage.getItem('ageDisplayOpt') as AgeDisplayOpt) || 'none',
@@ -243,6 +248,12 @@ export function restoreFullBackup(data: FullBackup, callbacks: RestoreCallbacks)
   const normalizedPalette = normalizeThemePalette(p.themePalette);
   if (normalizedPalette) localStorage.setItem('themePalette', normalizedPalette);
   if (p.fontFamily) localStorage.setItem('fontFamily', p.fontFamily);
+  if (p.clockStyle === 'analog' || p.clockStyle === 'digital') {
+    localStorage.setItem('clockStyle', p.clockStyle);
+  }
+  if (p.arabicMonthStyle === 'levantine' || p.arabicMonthStyle === 'gregorian') {
+    localStorage.setItem('arabicMonthStyle', p.arabicMonthStyle);
+  }
   localStorage.setItem('lang', p.lang || 'ar');
   if (p.birthDate) localStorage.setItem('userBirthDate', p.birthDate);
   localStorage.setItem('ageDisplayOpt', p.ageDisplayOpt || 'none');
